@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string NavActive(string c) => string.Equals(currentController, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Paneli</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sol Menü (Sidebar) -->
+            <nav class="col-md-3 col-lg-2 d-md-block admin-sidebar p-3 text-white">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-brand d-flex align-items-center gap-2 text-white text-decoration-none">
+                    <i class="fa-solid fa-shield-halved brand-logo"></i>
+                    <span>
+                        <span class="d-block fw-bold">Admin Paneli</span>
+                        <small style="color:#8b8fc7">Kitap & Not Takas</small>
+                    </span>
+                </a>
+                <div class="nav-section">Yönetim</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link @NavActive("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                            <i class="fa-solid fa-gauge"></i> Gösterge Paneli
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @NavActive("Department")" asp-area="Admin" asp-controller="Department" asp-action="Index">
+                            <i class="fa-solid fa-building-columns"></i> Bölümler
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @NavActive("Course")" asp-area="Admin" asp-controller="Course" asp-action="Index">
+                            <i class="fa-solid fa-book"></i> Dersler
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @NavActive("Listing")" asp-area="Admin" asp-controller="Listing" asp-action="Index">
+                            <i class="fa-solid fa-clipboard-check"></i> İlan Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @NavActive("User")" asp-area="Admin" asp-controller="User" asp-action="Index">
+                            <i class="fa-solid fa-users"></i> Kullanıcılar
+                        </a>
+                    </li>
+                    <li><div class="nav-section">Site</div></li>
+                    <li class="nav-item">
+                        <a class="nav-link link-site" asp-area="" asp-controller="Home" asp-action="Index">
+                            <i class="fa-solid fa-globe"></i> Vitrine Dön
+                        </a>
+                    </li>
+                    <li class="nav-item mt-3">
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i> Çıkış Yap
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Ana İçerik -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-0 admin-main">
+                <div class="admin-topbar d-flex align-items-center justify-content-between px-4 py-3">
+                    <h1 class="h5 fw-bold mb-0">@ViewData["Title"]</h1>
+                    <span class="user-chip"><span class="avatar"><i class="fa-solid fa-user-shield"></i></span> @User.Identity?.Name</span>
+                </div>
+                <div class="px-3 px-md-4 py-4 fade-up">
+                    @RenderBody()
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

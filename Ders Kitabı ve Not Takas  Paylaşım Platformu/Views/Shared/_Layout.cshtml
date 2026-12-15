@@ -1,0 +1,119 @@
+@using Microsoft.AspNetCore.Identity
+@using KitapTakasPlatformu.Models
+@inject UserManager<AppUser> UserManager
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Kitap & Not Takas</title>
+    <meta name="description" content="Öğrenciler arası ücretsiz ders kitabı, ders notu ve kaynak takas/paylaşım platformu." />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light site-navbar sticky-top py-3">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-book-open-reader brand-logo"></i>
+                    <span class="brand-text">Kitap & Not <em>Takas</em></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1 mt-3 mt-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fa-solid fa-compass me-1"></i> Vitrin
+                            </a>
+                        </li>
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-cta" asp-area="" asp-controller="Home" asp-action="Create">
+                                    <i class="fa-solid fa-plus-circle me-1"></i> İlan Ekle
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="MyListings">
+                                    <i class="fa-solid fa-list-check me-1"></i> İlanlarım
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-lg-center gap-2">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            var currentUser = await UserManager.GetUserAsync(User);
+                            var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName) ? currentUser.FullName : User.Identity.Name;
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="btn btn-outline-danger btn-sm fw-semibold" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                        <i class="fa-solid fa-shield-halved me-1"></i> Admin Paneli
+                                    </a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <span class="user-chip">
+                                    <span class="avatar"><i class="fa-solid fa-user"></i></span> @displayName
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-light btn-sm" title="Çıkış">
+                                        <i class="fa-solid fa-right-from-bracket me-1"></i> Çıkış
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-light px-3" asp-area="" asp-controller="Account" asp-action="Login"><i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Giriş Yap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-primary px-3" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer py-5 mt-5">
+        <div class="container">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-6 d-flex align-items-center gap-3">
+                    <span class="footer-brand-icon"><i class="fa-solid fa-book-open-reader"></i></span>
+                    <div>
+                        <strong>Kitap & Not Takas Platformu</strong>
+                        <div class="small">Öğrenciler arası ücretsiz ders kitabı, not ve kaynak paylaşım ağı.</div>
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex flex-wrap gap-3 justify-content-md-end small">
+                    <a asp-area="" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-compass me-1"></i>Vitrin</a>
+                    <span class="opacity-50">&copy; @DateTime.Now.Year Tüm hakları saklıdır.</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

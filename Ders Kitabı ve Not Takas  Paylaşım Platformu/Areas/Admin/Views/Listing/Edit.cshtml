@@ -1,0 +1,52 @@
+﻿@model KitapTakasPlatformu.Models.Listing
+@{
+    ViewData["Title"] = "İlan Düzenle";
+}
+
+<div class="card border-0 shadow-sm rounded-4 col-md-8 mx-auto">
+    <div class="card-header bg-primary text-white rounded-top-4 py-3">
+        <h5 class="mb-0"><i class="fa-solid fa-pen me-2"></i>İlanı Düzenle</h5>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Title" class="form-label fw-semibold">Başlık</label>
+                    <input asp-for="Title" class="form-control" required />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Type" class="form-label fw-semibold">Tür</label>
+                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<KitapTakasPlatformu.Models.ListingType>()" class="form-select"></select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CustomUniversityName" class="form-label fw-semibold">Üniversite / Okul</label>
+                    <input asp-for="CustomUniversityName" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CustomCourseName" class="form-label fw-semibold">Ders / Konu</label>
+                    <input asp-for="CustomCourseName" class="form-control" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold">Açıklama</label>
+                <textarea asp-for="Description" rows="4" class="form-control" required></textarea>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input asp-for="IsApproved" class="form-check-input" type="checkbox" id="isApprovedSwitch" />
+                <label class="form-check-label fw-semibold" for="isApprovedSwitch">Yayında (Onaylı)</label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">Kaydet</button>
+                <a asp-action="Index" class="btn btn-light border">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

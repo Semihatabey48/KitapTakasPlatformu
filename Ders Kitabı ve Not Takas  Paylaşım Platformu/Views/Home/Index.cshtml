@@ -1,0 +1,217 @@
+@model List<KitapTakasPlatformu.Models.Listing>
+@{
+    ViewData["Title"] = "İlan Vitrini";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int totalCount = ViewBag.TotalCount ?? 0;
+}
+
+<!-- Hero Alanı -->
+<section class="hero-section text-white p-4 p-md-5 mb-4 fade-up">
+    <div class="row align-items-center py-lg-3 pb-5">
+        <div class="col-lg-8">
+            <span class="hero-eyebrow mb-3">
+                <i class="fa-solid fa-graduation-cap"></i> Öğrenci Kaynak Paylaşım Ağı
+            </span>
+            <h1 class="display-5 fw-bold mb-3">Aradığın <span class="hero-highlight">Ders Kitabı</span> ve Notlar Burada</h1>
+            <p class="lead mb-4 fs-6 text-white" style="opacity:.85; max-width: 560px;">
+                Ders notlarını, ders kitaplarını ve okuma kitaplarını keşfet; işin biten kaynakları arkadaşlarınla paylaş.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <a asp-action="Create" class="btn btn-hero px-4 py-2">
+                        <i class="fa-solid fa-plus me-1"></i> Yeni İlan Paylaş
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-hero px-4 py-2">
+                        <i class="fa-solid fa-user-plus me-1"></i> Hemen Katıl
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-hero-ghost px-4 py-2">
+                        Giriş Yap
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-flex justify-content-end">
+            <div class="hero-stat p-4 text-center">
+                <div class="icon-wrap"><i class="fa-solid fa-book-open fa-2x"></i></div>
+                <div class="display-6 fw-bold">@totalCount</div>
+                <div class="small" style="opacity:.8">Yayındaki Aktif İlan</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Filtreleme ve Arama Çubuğu -->
+<div class="card filter-card mx-2 mx-md-4 mb-5">
+    <div class="card-body p-3 p-md-4">
+        <form method="get" asp-action="Index">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold text-secondary">
+                        <i class="fa-solid fa-building-columns me-1"></i> Bölüm
+                    </label>
+                    <select name="departmentId" asp-items="ViewBag.Departments" class="form-select">
+                        <option value="">Tümü</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold text-secondary">
+                        <i class="fa-solid fa-book me-1"></i> Ders
+                    </label>
+                    <select name="courseId" asp-items="ViewBag.Courses" class="form-select">
+                        <option value="">Tümü</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold text-secondary">
+                        <i class="fa-solid fa-tag me-1"></i> Tür
+                    </label>
+                    <select name="type" class="form-select">
+                        <option value="">Tümü</option>
+                        @foreach (var t in Html.GetEnumSelectList<KitapTakasPlatformu.Models.ListingType>())
+                        {
+                            <option value="@t.Value" selected="@(ViewBag.SelectedType != null && ((int)ViewBag.SelectedType).ToString() == t.Value)">@t.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold text-secondary">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Arama (Kitap, Ders, Konu)
+                    </label>
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Örn: TYT, Veri Yapıları, 8. Sınıf..." />
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter me-1"></i> Filtrele</button>
+                    <a asp-action="Index" class="btn btn-light btn-icon flex-shrink-0" style="width:44px;height:auto" title="Temizle">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- İlan Listesi Başlığı -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="h4 section-title mb-0">Güncel İlanlar</h2>
+    <span class="badge badge-soft-primary px-3 py-2">Toplam <strong>@totalCount</strong> ilan listeleniyor</span>
+</div>
+
+<!-- İlan Kartları -->
+@if (!Model.Any())
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="empty-icon"><i class="fa-regular fa-folder-open fa-2x"></i></div>
+            <h5 class="fw-bold text-dark">Henüz İlan Bulunamadı</h5>
+            <p class="text-muted mb-3">Seçtiğiniz kriterlere uygun yayında ilan yok. İlk ilanı siz paylaşabilirsiniz.</p>
+            <a asp-action="Index" class="btn btn-outline-primary">Tüm İlanları Göster</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 listing-card bg-white fade-up">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge badge-soft-primary px-2 py-1">
+                                @(item.Course != null ? item.Course.Code : (!string.IsNullOrWhiteSpace(item.CustomCourseName) ? item.CustomCourseName : "Genel"))
+                            </span>
+                            <span class="badge badge-soft-muted px-2 py-1">
+                                <i class="fa-solid fa-tag me-1 text-muted"></i>@Html.DisplayFor(_ => item.Type)
+                            </span>
+                        </div>
+
+                        <h5 class="card-title fw-bold text-dark mb-1">@item.Title</h5>
+                        <p class="text-muted small mb-3">
+                            <i class="fa-solid fa-book me-1"></i>
+                            @if (item.Course != null)
+                            {
+                                @($"{item.Course.Department?.Name} • {item.Course.Name}")
+                            }
+                            else if (!string.IsNullOrWhiteSpace(item.CustomCourseName))
+                            {
+                                @item.CustomCourseName
+                            }
+                            else
+                            {
+                                <span>Genel Kaynak</span>
+                            }
+                        </p>
+
+                        <p class="card-text text-secondary small flex-grow-1">
+                            @(item.Description.Length > 110 ? item.Description.Substring(0, 110) + "..." : item.Description)
+                        </p>
+
+                        <div class="pt-3 mt-3 border-top d-flex justify-content-between align-items-center">
+                            <div class="small text-muted listing-meta">
+                                <span class="avatar-sm"><i class="fa-solid fa-user"></i></span> @item.AppUser?.FullName
+                            </div>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                İncele <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Server-Side Paging -->
+    @if (totalPages > 1)
+    {
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-departmentId="@ViewBag.SelectedDepartment"
+                       asp-route-courseId="@ViewBag.SelectedCourse"
+                       asp-route-type="@ViewBag.SelectedType"
+                       asp-route-search="@ViewBag.Search">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@i"
+                           asp-route-departmentId="@ViewBag.SelectedDepartment"
+                           asp-route-courseId="@ViewBag.SelectedCourse"
+                           asp-route-type="@ViewBag.SelectedType"
+                           asp-route-search="@ViewBag.Search">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-departmentId="@ViewBag.SelectedDepartment"
+                       asp-route-courseId="@ViewBag.SelectedCourse"
+                       asp-route-type="@ViewBag.SelectedType"
+                       asp-route-search="@ViewBag.Search">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
