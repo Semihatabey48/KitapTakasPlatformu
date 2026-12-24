@@ -48,6 +48,7 @@
                     <li class="nav-item">
                         <a class="nav-link @NavActive("Listing")" asp-area="Admin" asp-controller="Listing" asp-action="Index">
                             <i class="fa-solid fa-clipboard-check"></i> İlan Yönetimi
+                            @await Component.InvokeAsync("PendingListingsCount")
                         </a>
                     </li>
                     <li class="nav-item">

@@ -6,11 +6,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Veritabanı Bağlantısı (MS SQL)
+// 1. VeritabanÄ± BaÄŸlantÄ±sÄ± (MS SQL)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. ASP.NET Core Identity ve Rol Yapısı
+// 2. ASP.NET Core Identity ve Rol YapÄ±sÄ±
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;
@@ -28,7 +28,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
-// 3. Dependency Injection Servis Kaydı
+// 3. Dependency Injection Servis KaydÄ±
 builder.Services.AddScoped<IListingService, ListingService>();
 
 builder.Services.AddControllersWithViews();
@@ -46,10 +46,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthentication(); // Kimlik doğrulama
+app.UseAuthentication(); // Kimlik doÄŸrulama
 app.UseAuthorization();  // Yetkilendirme
 
-// Admin Area Route Tanımı
+// Admin Area Route TanÄ±mÄ±
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
@@ -58,12 +58,22 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// 4. Başlangıç Verileri (Admin, Roller, Örnek Bölüm/Ders)
+// 4. Otomatik Migration ve BaÅŸlangÄ±Ã§ Verileri (Admin, Roller, Ã–rnek BÃ¶lÃ¼m/Ders)
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<KitapTakasPlatformu.Data.ApplicationDbContext>();
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
 
-    var deptName = "Bilgisayar Mühendisliği";
+    try
+    {
+        var db = services.GetRequiredService<ApplicationDbContext>();
+        db.Database.Migrate();
+
+        await DbInitializer.SeedAsync(services);
+
+        var context = db;
+
+    var deptName = "Bilgisayar MÃ¼hendisliÄŸi";
     var department = await context.Departments.FirstOrDefaultAsync(d => d.Name == deptName);
     if (department == null)
     {
@@ -74,54 +84,54 @@ using (var scope = app.Services.CreateScope())
 
     var bmCourses = new List<string>
     {
-        "Ağ ve Sistem Yönetimi",
-        "Ajan Tabanlı Yapay Zeka Sistemleri",
-        "Algılama ve Veri Toplama",
+        "AÄŸ ve Sistem YÃ¶netimi",
+        "Ajan TabanlÄ± Yapay Zeka Sistemleri",
+        "AlgÄ±lama ve Veri Toplama",
         "Algoritmalar",
         "Almanca II",
-        "Atatürk İlkeleri ve İnkılap Tarihi",
-        "Ayrık Matematik",
-        "Biçimsel Diller ve Otomata",
-        "Bilgi Güvenliği ve Kriptografi",
-        "Bilgisayar Ağları",
+        "AtatÃ¼rk Ä°lkeleri ve Ä°nkÄ±lap Tarihi",
+        "AyrÄ±k Matematik",
+        "BiÃ§imsel Diller ve Otomata",
+        "Bilgi GÃ¼venliÄŸi ve Kriptografi",
+        "Bilgisayar AÄŸlarÄ±",
         "Bilgisayar Mimarisi ve Organizasyonu",
-        "Bilgisayar Mühendisliğinde Proje Uygulamaları",
+        "Bilgisayar MÃ¼hendisliÄŸinde Proje UygulamalarÄ±",
         "Bilgisayar Programlama II",
         "Bitirme Tezi I",
         "Bitirme Tezi II",
-        "Derin Öğrenmeye Giriş",
-        "Disiplinler Arası Proje Hazırlama",
-        "Doğal Dil İşleme",
-        "Endüstri 4.0 ve Dijital Dönüşüm",
-        "Etkili ve Başarılı İletişim",
+        "Derin Ã–ÄŸrenmeye GiriÅŸ",
+        "Disiplinler ArasÄ± Proje HazÄ±rlama",
+        "DoÄŸal Dil Ä°ÅŸleme",
+        "EndÃ¼stri 4.0 ve Dijital DÃ¶nÃ¼ÅŸÃ¼m",
+        "Etkili ve BaÅŸarÄ±lÄ± Ä°letiÅŸim",
         "Fizik II",
-        "Gömülü Sistem Programlama",
-        "Görüntü İşlemeye Giriş",
-        "İçerik Yönetim Sistemleri",
-        "İleri Java Programlama",
-        "İngilizce I",
-        "İngilizce Konuşma Becerileri",
-        "Kalkülüs II",
-        "Makine Öğrenmesi",
-        "Mesleki Yabancı Dil II",
+        "GÃ¶mÃ¼lÃ¼ Sistem Programlama",
+        "GÃ¶rÃ¼ntÃ¼ Ä°ÅŸlemeye GiriÅŸ",
+        "Ä°Ã§erik YÃ¶netim Sistemleri",
+        "Ä°leri Java Programlama",
+        "Ä°ngilizce I",
+        "Ä°ngilizce KonuÅŸma Becerileri",
+        "KalkÃ¼lÃ¼s II",
+        "Makine Ã–ÄŸrenmesi",
+        "Mesleki YabancÄ± Dil II",
         "Mikroservisler",
-        "Mühendislik Ekonomisi",
-        "Nesnelerin İnterneti",
-        "Olasılık ve İstatistik",
+        "MÃ¼hendislik Ekonomisi",
+        "Nesnelerin Ä°nterneti",
+        "OlasÄ±lÄ±k ve Ä°statistik",
         "Python Programlama",
-        "Sanal ve Artırılmış Gerçeklik",
-        "Sayısal Çözümleme",
-        "Sayısal Sistem Tasarımı",
-        "Sızma Testleri",
+        "Sanal ve ArtÄ±rÄ±lmÄ±ÅŸ GerÃ§eklik",
+        "SayÄ±sal Ã‡Ã¶zÃ¼mleme",
+        "SayÄ±sal Sistem TasarÄ±mÄ±",
+        "SÄ±zma Testleri",
         "Temel Elektrik ve Elektronik",
-        "Türk Dili",
-        "Üretken Yapay Zeka",
-        "Veri Yapıları",
-        "Web Teknolojilerine Giriş",
-        "Yapay Zekada Güncel Uygulamalar",
-        "Yazılım Doğrulama ve Geçerleme",
-        "Yazılım Mühendisliği",
-        "Yazılım Tasarım ve Mimarisi"
+        "TÃ¼rk Dili",
+        "Ãœretken Yapay Zeka",
+        "Veri YapÄ±larÄ±",
+        "Web Teknolojilerine GiriÅŸ",
+        "Yapay Zekada GÃ¼ncel Uygulamalar",
+        "YazÄ±lÄ±m DoÄŸrulama ve GeÃ§erleme",
+        "YazÄ±lÄ±m MÃ¼hendisliÄŸi",
+        "YazÄ±lÄ±m TasarÄ±m ve Mimarisi"
     };
 
     int codeIndex = 101;
@@ -139,6 +149,11 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    await context.SaveChangesAsync();
+        await context.SaveChangesAsync();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "VeritabanÄ± migration veya baÅŸlangÄ±Ã§ verileri yÃ¼klenirken bir hata oluÅŸtu.");
+    }
 }
 app.Run();

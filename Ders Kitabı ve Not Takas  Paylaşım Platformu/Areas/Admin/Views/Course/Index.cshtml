@@ -1,5 +1,125 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model List<KitapTakasPlatformu.Models.Course>
 @{
+    ViewData["Title"] = "Dersler";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Ders Yönetimi</h3>
+        <p class="text-muted small mb-0">Bölümlere bağlı dersleri listeleyebilir, yeni ders ekleyebilir veya mevcut dersleri düzenleyebilirsiniz.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> Yeni Ders Ekle
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table id="coursesTable" class="table table-hover align-middle w-100">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ders Kodu</th>
+                        <th>Ders Adı</th>
+                        <th>Bölüm</th>
+                        <th>İlan Sayısı</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge badge-soft-primary px-2 py-1">@item.Code</span>
+                            </td>
+                            <td class="fw-semibold text-dark">@item.Name</td>
+                            <td>
+                                @if (item.Department != null)
+                                {
+                                    <span class="text-secondary">
+                                        <i class="fa-solid fa-building-columns me-1 text-muted"></i>@item.Department.Name
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">-</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Listings.Count > 0)
+                                {
+                                    <span class="badge badge-soft-success px-2 py-1">@item.Listings.Count İlan</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-soft-muted px-2 py-1">0 İlan</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-icon me-1" title="Düzenle">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger btn-icon btn-delete-course"
+                                        data-id="@item.Id"
+                                        data-name="@item.Name"
+                                        title="Sil">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#coursesTable').DataTable({
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/tr.json' },
+                info: false,
+                lengthMenu: [1, 2, 3, 5, 10],
+                pageLength: 5
+            });
+
+            $(document).on('click', '.btn-delete-course', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
+                Swal.fire({
+                    title: 'Dersi silmek istiyor musunuz?',
+                    text: `"${name}" dersi kalıcı olarak silinecektir. Bu işlem geri alınamaz.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'Evet, sil!',
+                    cancelButtonText: 'İptal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post('/Admin/Course/Delete/' + id, function (res) {
+                            if (res.success) {
+                                Swal.fire('Silindi!', res.message, 'success').then(() => location.reload());
+                            } else {
+                                Swal.fire('Silinemedi!', res.message, 'warning');
+                            }
+                        }).fail(function () {
+                            Swal.fire('Hata!', 'İşlem sırasında bir hata oluştu.', 'error');
+                        });
+                    }
+                });
+            });
+        });
+    </script>
 }

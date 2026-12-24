@@ -1,4 +1,5 @@
-﻿@model List<KitapTakasPlatformu.Models.Listing>
+﻿@using KitapTakasPlatformu.Helpers
+@model List<KitapTakasPlatformu.Models.Listing>
 @{
     ViewData["Title"] = "İlan Yönetimi";
 }
@@ -65,23 +66,14 @@
                                 }
                             </td>
                             <td>
-                                <span class="badge bg-secondary bg-opacity-10 text-dark">
-                                    @Html.DisplayFor(_ => item.Type)
-                                </span>
+                                <listing-type-badge type="@item.Type"></listing-type-badge>
                             </td>
                             <td>
                                 <div>@item.AppUser?.FullName</div>
                                 <div class="text-muted small">@item.CreatedAt.ToString("dd.MM.yyyy")</div>
                             </td>
                             <td>
-                                @if (item.IsApproved)
-                                {
-                                    <span class="badge bg-success">Yayında</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-warning text-dark">Onay Bekliyor</span>
-                                }
+                                @Html.ListingStatusBadge(item.IsApproved)
                             </td>
                             <td class="text-end text-nowrap">
                                 <button onclick="toggleApprove(@item.Id)" class="btn btn-sm @(item.IsApproved ? "btn-outline-warning" : "btn-success") me-1">

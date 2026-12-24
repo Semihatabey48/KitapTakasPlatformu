@@ -1,5 +1,53 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model KitapTakasPlatformu.Models.Course
 @{
+    ViewData["Title"] = "Ders Düzenle";
+}
+
+<div class="card form-card col-md-8 col-lg-6 mx-auto fade-up">
+    <div class="form-card-header d-flex align-items-center gap-3">
+        <span class="header-icon"><i class="fa-solid fa-pen"></i></span>
+        <div>
+            <h4 class="fw-bold">Ders Düzenle</h4>
+            <p>Seçili dersin bölüm, ad veya kod bilgilerini güncelleyin.</p>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="DepartmentId" class="form-label fw-semibold">Bölüm</label>
+                <select asp-for="DepartmentId" asp-items="ViewBag.Departments" class="form-select">
+                    <option value="">Bölüm Seçiniz</option>
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label fw-semibold">Ders Adı</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label for="Code" class="form-label fw-semibold">
+                    Ders Kodu <span class="text-muted fw-normal small">(Opsiyonel)</span>
+                </label>
+                <input id="Code" name="Code" value="@Model?.Code" maxlength="20" class="form-control" placeholder="Boş bırakılırsa mevcut kod korunur" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Güncelle
+                </button>
+                <a asp-action="Index" class="btn btn-light">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }
