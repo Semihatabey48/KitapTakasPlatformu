@@ -80,6 +80,9 @@
                                     <i class="fa-solid @(item.IsApproved ? "fa-eye-slash" : "fa-check") me-1"></i>
                                     @(item.IsApproved ? "Yayından Al" : "Onayla")
                                 </button>
+                                <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1" title="Fotoğraflarla görüntüle">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
                                 <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1" title="Düzenle">
                                     <i class="fa-solid fa-pen"></i>
                                 </a>
@@ -110,9 +113,9 @@
         function toggleApprove(id) {
             $.post('/Admin/Listing/Approve/' + id, function (res) {
                 if (res.success) {
-                    Swal.fire('Başarılı!', res.message, 'success').then(() => location.reload());
+                    Swal.fire({ title: 'Başarılı!', text: res.message, icon: 'success' }).then(() => location.reload());
                 } else {
-                    Swal.fire('Hata!', res.message, 'error');
+                    Swal.fire({ title: 'Hata!', text: res.message, icon: 'error' });
                 }
             });
         }
@@ -130,9 +133,9 @@
                 if (result.isConfirmed) {
                     $.post('/Admin/Listing/Delete/' + id, function (res) {
                         if (res.success) {
-                            Swal.fire('Silindi!', res.message, 'success').then(() => location.reload());
+                            Swal.fire({ title: 'Silindi!', text: res.message, icon: 'success' }).then(() => location.reload());
                         } else {
-                            Swal.fire('Hata!', res.message, 'error');
+                            Swal.fire({ title: 'Hata!', text: res.message, icon: 'error' });
                         }
                     });
                 }

@@ -14,6 +14,9 @@ namespace KitapTakasPlatformu.Data
         public DbSet<Department> Departments { get; set; }
         public DbSet<Course> Courses { get; set; }
         public DbSet<Listing> Listings { get; set; }
+        public DbSet<ListingPhoto> ListingPhotos { get; set; }
+        public DbSet<Comment> Comments { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -37,6 +40,26 @@ namespace KitapTakasPlatformu.Data
                 .WithMany(u => u.Listings)
                 .HasForeignKey(l => l.AppUserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // İlan silinince yorumları da silinir. Kullanıcı ve yanıt ilişkilerinde SQL Server
+            // "multiple cascade paths" hatası verdiği için cascade yok (bkz. CommentService.DeleteAllForUserAsync)
+            builder.Entity<Comment>(e =>
+            {
+                e.HasOne(c => c.Listing).WithMany()
+                    .HasForeignKey(c => c.ListingId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(c => c.AppUser).WithMany()
+                    .HasForeignKey(c => c.AppUserId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(c => c.ParentComment).WithMany(c => c.Replies)
+                    .HasForeignKey(c => c.ParentCommentId).OnDelete(DeleteBehavior.NoAction);
+            });
+
+            builder.Entity<Notification>(e =>
+            {
+                e.HasOne(n => n.Comment).WithMany()
+                    .HasForeignKey(n => n.CommentId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(n => n.AppUser).WithMany()
+                    .HasForeignKey(n => n.AppUserId).OnDelete(DeleteBehavior.NoAction);
+            });
         }
     }
 }

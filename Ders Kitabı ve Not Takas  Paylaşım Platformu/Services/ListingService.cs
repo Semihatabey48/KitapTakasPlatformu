@@ -7,10 +7,12 @@ namespace KitapTakasPlatformu.Services
     public class ListingService : IListingService
     {
         private readonly ApplicationDbContext _context;
+        private readonly IListingPhotoStorage _photoStorage;
 
-        public ListingService(ApplicationDbContext context)
+        public ListingService(ApplicationDbContext context, IListingPhotoStorage photoStorage)
         {
             _context = context;
+            _photoStorage = photoStorage;
         }
 
         public async Task<(List<Listing> Items, int TotalCount)> GetApprovedListingsAsync(
@@ -25,7 +27,9 @@ namespace KitapTakasPlatformu.Services
                 .Include(x => x.Course)
                     .ThenInclude(c => c!.Department)
                 .Include(x => x.AppUser)
-                .Where(x => x.IsApproved)
+                .Include(x => x.Photos.OrderBy(p => p.Id))
+                // Takaslanan ilanlar vitrinden düşer, bağlantısıyla açılmaya devam eder
+                .Where(x => x.IsApproved && x.Status != ListingStatus.Takaslandi)
                 .AsQueryable();
 
             if (departmentId.HasValue)
@@ -70,6 +74,7 @@ namespace KitapTakasPlatformu.Services
                 .Include(x => x.Course)
                     .ThenInclude(c => c!.Department)
                 .Include(x => x.AppUser)
+                .Include(x => x.Photos.OrderBy(p => p.Id))
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 
@@ -91,11 +96,15 @@ namespace KitapTakasPlatformu.Services
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var listing = await _context.Listings.FindAsync(id);
+            var listing = await _context.Listings
+                .Include(x => x.Photos)
+                .FirstOrDefaultAsync(x => x.Id == id);
             if (listing == null) return false;
 
+            var fileNames = listing.Photos.Select(p => p.FileName).ToList();
             _context.Listings.Remove(listing);
             await _context.SaveChangesAsync();
+            _photoStorage.Delete(fileNames);
             return true;
         }
     }

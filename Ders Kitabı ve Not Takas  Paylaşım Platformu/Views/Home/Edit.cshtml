@@ -1,0 +1,28 @@
+@model KitapTakasPlatformu.ViewModels.ListingFormViewModel
+@{
+    ViewData["Title"] = "İlanı Düzenle";
+}
+
+<div class="card form-card col-lg-8 mx-auto fade-up">
+    <div class="form-card-header is-success d-flex align-items-center gap-3">
+        <span class="header-icon"><i class="fa-solid fa-pen"></i></span>
+        <div>
+            <h1 class="h4 fw-bold">İlanı Düzenle</h1>
+            <p>Değişiklik yapılan ilan yeniden admin onayına gider ve onaylanana kadar vitrinde görünmez.</p>
+        </div>
+    </div>
+    <div class="card-body p-4 p-md-5">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+            <partial name="_ListingForm" />
+
+            <div class="d-flex gap-2 pt-2">
+                <button type="submit" class="btn btn-success px-4"><i class="fa-solid fa-paper-plane me-1"></i> Kaydet</button>
+                <a asp-action="MyListings" class="btn btn-light">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

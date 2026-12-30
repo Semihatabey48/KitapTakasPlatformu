@@ -5,10 +5,40 @@
 
 <div class="card shadow-sm col-md-8 mx-auto">
     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-        <h4 class="mb-0">@Model.Title</h4>
-        <span class="badge bg-light text-dark">@Model.Type</span>
+        <h4 class="mb-0 text-white">@Model.Title</h4>
+        <span class="badge bg-light text-dark">@Html.DisplayFor(m => m.Type)</span>
     </div>
+    @if (Model.Photos.Count > 0)
+    {
+        <div id="photos" class="carousel slide listing-gallery">
+            <div class="carousel-inner">
+                @foreach (var (photo, i) in Model.Photos.Select((p, i) => (p, i)))
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <img src="@photo.Url" alt="@Model.Title, fotoğraf @(i + 1)" />
+                    </div>
+                }
+            </div>
+            @if (Model.Photos.Count > 1)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#photos" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Önceki</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#photos" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Sonraki</span>
+                </button>
+            }
+        </div>
+    }
     <div class="card-body">
+        @if (!Model.IsApproved)
+        {
+            <div class="alert alert-warning py-2">Bu ilan henüz yayında değil, admin onayı bekliyor.</div>
+        }
+        @if (Model.Status != ListingStatus.Musait)
+        {
+            <div class="alert alert-warning py-2">Bu ilan <strong>@Html.DisplayFor(m => m.Status)</strong> durumunda.</div>
+        }
         <p class="text-muted mb-3">
             <strong>Bölüm:</strong> @Model.Course?.Department?.Name <br />
             <strong>Ders:</strong> @Model.Course?.Code - @Model.Course?.Name <br />
@@ -30,3 +60,5 @@
         <a asp-action="Index" class="btn btn-secondary">Vitrine Dön</a>
     </div>
 </div>
+
+@await Component.InvokeAsync("ListingComments", new { listing = Model })

@@ -1,0 +1,28 @@
+@model KitapTakasPlatformu.ViewModels.AccountMessageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="auth-wrap">
+<div class="row justify-content-center w-100 mx-0">
+    <div class="col-md-7 col-lg-5">
+        <div class="card form-card auth-card fade-up">
+            <div class="form-card-header text-center">
+                <span class="header-icon mx-auto mb-3"><i class="fa-solid fa-envelope-circle-check"></i></span>
+                <h1 class="h4 fw-bold">@Model.Title</h1>
+                
+            </div>
+            <div class="card-body">
+                <p class="mb-0">@Model.Text</p>
+                @if (Model.ShowResend)
+                {
+                    <a asp-action="ResendConfirmation" class="btn btn-light w-100 mt-3">Doğrulama bağlantısını yeniden gönder</a>
+                }
+            </div>
+            <div class="card-footer text-center small">
+                <a asp-action="Login" class="fw-semibold">Giriş sayfasına dön</a>
+            </div>
+        </div>
+    </div>
+</div>
+</div>

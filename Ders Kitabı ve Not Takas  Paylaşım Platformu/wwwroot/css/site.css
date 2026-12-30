@@ -312,6 +312,34 @@ h1, h2, h3, h4, h5, h6, .navbar-brand { color: var(--ink); letter-spacing: -.02e
   background: var(--brand-50); color: var(--brand-500);
 }
 
+/* ---------- İlan fotoğrafları ---------- */
+.listing-photo { position: relative; display: grid; place-items: center; height: 190px; background: var(--brand-50); color: var(--brand-400); }
+.listing-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.listing-photo .badge { position: absolute; top: 14px; right: 14px; }
+.listing-gallery { background: var(--ink); }
+.listing-gallery img { display: block; width: 100%; height: min(420px, 60vh); object-fit: contain; }
+.photo-remove { display: grid; gap: .35rem; text-align: center; cursor: pointer; }
+.photo-remove img { width: 110px; height: 110px; object-fit: cover; border-radius: 12px; }
+.status-select { min-width: 130px; }
+
+/* ---------- Yorumlar & Bildirimler ---------- */
+.comment-login { background: var(--brand-50); border-radius: 12px; padding: .8rem 1rem; }
+.comment-thread { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.comment { margin: 0; padding: .5rem; border-radius: 12px; scroll-margin-top: 90px; }
+.comment:target { background: var(--brand-50); }
+.comment-body { margin: .4rem 0; white-space: pre-line; overflow-wrap: anywhere; }
+.comment-replies { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid var(--brand-100); }
+.comment-actions { display: flex; align-items: flex-start; gap: 1rem; font-size: .85rem; }
+.comment-actions details[open] { flex: 1; }
+.comment-actions summary { cursor: pointer; list-style: none; color: var(--brand-600); font-weight: 600; margin-bottom: .4rem; }
+.comment-actions summary::-webkit-details-marker { display: none; }
+.comment-delete { border: 0; background: none; padding: 0; color: #e11d48; font-weight: 600; }
+.notification-bell { position: relative; }
+.notification-item { display: block; padding: 1rem 1.25rem; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); }
+.notification-item:last-child { border-bottom: 0; }
+.notification-item:hover { background: #f8f9ff; color: var(--ink-2); }
+.notification-item.is-unread { background: var(--brand-50); box-shadow: inset 4px 0 0 var(--brand-500); }
+
 /* ---------- Footer ---------- */
 .site-footer { background: var(--brand-900); color: #c7c9e8; }
 .site-footer strong { color: #fff; }

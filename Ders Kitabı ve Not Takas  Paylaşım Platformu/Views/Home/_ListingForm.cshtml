@@ -1,0 +1,78 @@
+@using KitapTakasPlatformu.Services
+@model KitapTakasPlatformu.ViewModels.ListingFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <label asp-for="Title" class="form-label fw-semibold">Başlık</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label asp-for="Type" class="form-label fw-semibold">Tür</label>
+        <select asp-for="Type" asp-items="Html.GetEnumSelectList<ListingType>()" class="form-select">
+            <option value="">Seçiniz</option>
+        </select>
+        <span asp-validation-for="Type" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="CourseId" class="form-label fw-semibold">Ders</label>
+        <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+            <option value="">Diğer</option>
+        </select>
+        <span asp-validation-for="CourseId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="CustomCourseName" class="form-label fw-semibold">Diğer Ders / Konu</label>
+        <input asp-for="CustomCourseName" class="form-control" />
+        <span asp-validation-for="CustomCourseName" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label fw-semibold">Açıklama</label>
+    <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+@if (Model?.ExistingPhotos.Count > 0)
+{
+    <fieldset class="mb-3">
+        <legend class="form-label fw-semibold">Mevcut Fotoğraflar</legend>
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var photo in Model.ExistingPhotos)
+            {
+                <label class="photo-remove">
+                    <img src="@photo.Url" alt="İlan fotoğrafı" />
+                    <span class="small"><input type="checkbox" name="RemovePhotoIds" value="@photo.Id" checked="@Model.RemovePhotoIds.Contains(photo.Id)" /> Kaldır</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+}
+
+<div class="mb-3">
+    <label for="Photos" class="form-label fw-semibold">Fotoğraf Ekle</label>
+    <input type="file" id="Photos" name="Photos" multiple accept="image/jpeg,image/png,image/webp" class="form-control"
+           data-max-mb="@ListingPhotoStorage.MaxFileMegabytes" data-max-count="@ListingPhotoStorage.MaxPhotos" />
+    <div class="form-text">En fazla @ListingPhotoStorage.MaxPhotos fotoğraf, her biri en fazla @ListingPhotoStorage.MaxFileMegabytes MB (JPG, PNG, WebP). İlk fotoğraf kapak olur.</div>
+    <span asp-validation-for="Photos" class="text-danger" id="photosError"></span>
+</div>
+
+<script>
+    // Çok büyük yüklemeler sunucuya hiç gitmesin; asıl kontrol sunucuda
+    document.getElementById('Photos').addEventListener('change', function () {
+        const files = [...this.files], max = +this.dataset.maxMb, count = +this.dataset.maxCount;
+        const big = files.find(f => f.size > max * 1024 * 1024);
+        const error = files.length > count ? `En fazla ${count} fotoğraf seçebilirsiniz.`
+            : big ? `"${big.name}" çok büyük. Her fotoğraf en fazla ${max} MB olabilir.` : '';
+        document.getElementById('photosError').textContent = error;
+        if (error) this.value = '';
+    });
+</script>

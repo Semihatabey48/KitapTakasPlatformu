@@ -14,6 +14,18 @@ namespace KitapTakasPlatformu.Models
         OkumaKitabi = 2
     }
 
+    public enum ListingStatus
+    {
+        [Display(Name = "Müsait")]
+        Musait = 0,
+
+        [Display(Name = "Rezerve")]
+        Rezerve = 1,
+
+        [Display(Name = "Takaslandı")]
+        Takaslandi = 2
+    }
+
     public class Listing
     {
         public int Id { get; set; }
@@ -30,6 +42,11 @@ namespace KitapTakasPlatformu.Models
         [Required(ErrorMessage = "Materyal türü seçiniz.")]
         [Display(Name = "Materyal Türü")]
         public ListingType Type { get; set; }
+
+        [Display(Name = "Durum")]
+        public ListingStatus Status { get; set; }
+
+        public ICollection<ListingPhoto> Photos { get; set; } = new List<ListingPhoto>();
 
         public bool IsApproved { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.Now;

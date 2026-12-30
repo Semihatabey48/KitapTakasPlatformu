@@ -14,6 +14,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="SkiaSharp" Version="3.119.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,6 +26,11 @@
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>AccountController.txt</LastGenOutput>
     </Compile>
+  </ItemGroup>
+
+  <!-- Kullanıcı yüklemeleri yayına dahil edilmez -->
+  <ItemGroup>
+    <Content Update="wwwroot\uploads\**" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>

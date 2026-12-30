@@ -19,9 +19,24 @@ namespace KitapTakasPlatformu.Data
                     await roleManager.CreateAsync(new IdentityRole(role));
             }
 
-            // 2. Varsayılan Admin kullanıcısı oluştur
+            // 2. Admin kullanıcısı
+            // Canlıda şifre appsettings.Secrets.json içindeki Admin:Password'dan gelir; koddaki şifre yalnızca yereldedir
+            const string developmentPassword = "Admin123";
+            var isDevelopment = serviceProvider.GetRequiredService<IHostEnvironment>().IsDevelopment();
+            var logger = serviceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
+            var configuredPassword = serviceProvider.GetRequiredService<IConfiguration>()["Admin:Password"];
+            if (string.IsNullOrWhiteSpace(configuredPassword) || configuredPassword == developmentPassword)
+                configuredPassword = null;
+
             string adminEmail = "admin@isubu.edu.tr";
-            if (await userManager.FindByEmailAsync(adminEmail) == null)
+            var existingAdmin = await userManager.FindByEmailAsync(adminEmail);
+            var newPassword = configuredPassword ?? (isDevelopment ? developmentPassword : null);
+
+            if (existingAdmin == null && newPassword == null)
+            {
+                logger.LogWarning("Admin hesabı oluşturulmadı: appsettings.Secrets.json içine Admin:Password ekleyin.");
+            }
+            else if (existingAdmin == null)
             {
                 var admin = new AppUser
                 {
@@ -32,9 +47,26 @@ namespace KitapTakasPlatformu.Data
                     EmailConfirmed = true
                 };
 
-                var result = await userManager.CreateAsync(admin, "Admin123");
+                var result = await userManager.CreateAsync(admin, newPassword!);
                 if (result.Succeeded)
                     await userManager.AddToRoleAsync(admin, "Admin");
+                else
+                    logger.LogError("Admin hesabı oluşturulamadı: {Errors}", string.Join(" ", result.Errors.Select(e => e.Description)));
+            }
+            else if (!isDevelopment && await userManager.CheckPasswordAsync(existingAdmin, developmentPassword))
+            {
+                // Eski sürümün canlıda bıraktığı, kodda herkesin görebildiği şifreyi değiştir
+                if (configuredPassword == null)
+                {
+                    logger.LogError("GÜVENLİK: Admin hesabı hâlâ koddaki şifreyi kullanıyor. appsettings.Secrets.json içine Admin:Password ekleyin.");
+                }
+                else
+                {
+                    var token = await userManager.GeneratePasswordResetTokenAsync(existingAdmin);
+                    var result = await userManager.ResetPasswordAsync(existingAdmin, token, configuredPassword);
+                    if (!result.Succeeded)
+                        logger.LogError("Admin şifresi değiştirilemedi: {Errors}", string.Join(" ", result.Errors.Select(e => e.Description)));
+                }
             }
 
             // 3. Örnek Bölüm ve Ders ekle (Tablo boşsa)

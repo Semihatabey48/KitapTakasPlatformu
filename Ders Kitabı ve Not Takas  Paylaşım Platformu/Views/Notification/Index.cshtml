@@ -1,0 +1,47 @@
+@model List<KitapTakasPlatformu.Models.Notification>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Bildirimler";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<div class="page-header d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4 fade-up">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">Bildirimler</h1>
+        <p class="text-muted small mb-0">İlanlarına gelen yorumlar ve yorumlarına verilen yanıtlar.</p>
+    </div>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button type="submit" class="btn btn-light btn-sm">Tümünü okundu işaretle</button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="empty-icon"><i class="fa-regular fa-bell fa-2x"></i></div>
+            <h5 class="fw-bold mb-0">Henüz bildirimin yok</h5>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card overflow-hidden fade-up">
+        @foreach (var n in Model)
+        {
+            var isOwner = n.Comment!.Listing!.AppUserId == userId;
+            <a asp-action="Open" asp-route-id="@n.Id" class="notification-item @(n.IsRead ? "" : "is-unread")">
+                <div>
+                    <strong>@n.Comment.AppUser?.FullName</strong>,
+                    @(isOwner ? "ilanına yorum yaptı:" : "yorumuna yanıt verdi:")
+                    <strong>@n.Comment.Listing.Title</strong>
+                </div>
+                <div class="text-muted small text-truncate">@n.Comment.Body</div>
+                <div class="text-muted small">@n.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+            </a>
+        }
+    </div>
+}

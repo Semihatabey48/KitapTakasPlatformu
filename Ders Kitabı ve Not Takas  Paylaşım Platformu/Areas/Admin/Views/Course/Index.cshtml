@@ -110,9 +110,9 @@
                     if (result.isConfirmed) {
                         $.post('/Admin/Course/Delete/' + id, function (res) {
                             if (res.success) {
-                                Swal.fire('Silindi!', res.message, 'success').then(() => location.reload());
+                                Swal.fire({ title: 'Silindi!', text: res.message, icon: 'success' }).then(() => location.reload());
                             } else {
-                                Swal.fire('Silinemedi!', res.message, 'warning');
+                                Swal.fire({ title: 'Silinemedi!', text: res.message, icon: 'warning' });
                             }
                         }).fail(function () {
                             Swal.fire('Hata!', 'İşlem sırasında bir hata oluştu.', 'error');

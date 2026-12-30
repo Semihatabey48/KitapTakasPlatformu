@@ -482,3 +482,10 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Kullanıcıların yüklediği ilan fotoğrafları
+**/wwwroot/uploads/
+
+# Canlı sunucu şifreleri ve oturum anahtarları
+appsettings.Secrets.json
+**/App_Data/

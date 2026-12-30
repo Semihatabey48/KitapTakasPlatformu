@@ -13,6 +13,11 @@
     </a>
 </div>
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="status"><i class="fa-solid fa-circle-check me-2"></i>@TempData["Success"]</div>
+}
+
 @if (!Model.Any())
 {
     <div class="card text-center py-5">
@@ -35,6 +40,7 @@ else
                             <th class="ps-4">Başlık</th>
                             <th>Ders</th>
                             <th>Tür</th>
+                            <th>Yayın</th>
                             <th>Durum</th>
                             <th>Tarih</th>
                             <th class="text-end pe-4">İşlem</th>
@@ -61,14 +67,24 @@ else
                                         <span class="badge badge-soft-warning px-2 py-1"><i class="fa-solid fa-clock me-1"></i>Onay Bekliyor</span>
                                     }
                                 </td>
+                                <td>
+                                    <form asp-action="SetStatus" asp-route-id="@item.Id" method="post">
+                                        <select name="status" class="form-select form-select-sm status-select" aria-label="@item.Title durumu" onchange="this.form.submit()">
+                                            @foreach (var s in Html.GetEnumSelectList<ListingStatus>())
+                                            {
+                                                <option value="@s.Value" selected="@(s.Value == ((int)item.Status).ToString())">@s.Text</option>
+                                            }
+                                        </select>
+                                    </form>
+                                </td>
                                 <td class="text-muted small">@item.CreatedAt.ToString("dd.MM.yyyy")</td>
                                 <td class="text-end pe-4">
-                                    @if (item.IsApproved)
-                                    {
-                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-icon me-1" title="Görüntüle">
-                                            <i class="fa-solid fa-eye"></i>
-                                        </a>
-                                    }
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-icon me-1" title="Görüntüle">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-icon me-1" title="Düzenle">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
                                     <button onclick="deleteMyListing(@item.Id)" class="btn btn-sm btn-outline-danger btn-icon" title="Sil">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -98,9 +114,9 @@ else
                 if (result.isConfirmed) {
                     $.post('/Home/DeleteMyListing/' + id, function (res) {
                         if (res.success) {
-                            Swal.fire('Silindi!', res.message, 'success').then(() => location.reload());
+                            Swal.fire({ title: 'Silindi!', text: res.message, icon: 'success' }).then(() => location.reload());
                         } else {
-                            Swal.fire('Hata!', res.message, 'error');
+                            Swal.fire({ title: 'Hata!', text: res.message, icon: 'error' });
                         }
                     });
                 }

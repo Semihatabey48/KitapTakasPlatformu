@@ -50,12 +50,12 @@
                                 }
                                 else
                                 {
-                                    <button onclick="toggleAdmin('@user.Id', '@user.FullName', @(isAdmin ? "true" : "false"))"
+                                    <button data-id="@user.Id" data-name="@user.FullName" onclick="toggleAdmin(this.dataset.id, this.dataset.name, @(isAdmin ? "true" : "false"))"
                                             class="btn btn-sm @(isAdmin ? "btn-outline-danger" : "btn-outline-primary") me-1">
                                         <i class="fa-solid @(isAdmin ? "fa-user-minus" : "fa-user-shield") me-1"></i>
                                         @(isAdmin ? "Yetkiyi Al" : "Admin Yap")
                                     </button>
-                                    <button onclick="deleteUser('@user.Id', '@user.FullName')"
+                                    <button data-id="@user.Id" data-name="@user.FullName" onclick="deleteUser(this.dataset.id, this.dataset.name)"
                                             class="btn btn-sm btn-outline-danger" title="Kullanıcıyı Sil">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -71,6 +71,7 @@
 
 @section Scripts {
     <script>
+        // Kullanıcı adları JavaScript koduna yazılmaz, data-name'den okunur: ada yazılan kod çalışmasın
         $(document).ready(function () {
             $(document).ready(function () {
             $('#usersTable').DataTable({
@@ -98,9 +99,9 @@
                 if (result.isConfirmed) {
                     $.post('/Admin/User/ToggleAdmin', { id: userId }, function (res) {
                         if (res.success) {
-                            Swal.fire('Başarılı!', res.message, 'success').then(() => location.reload());
+                            Swal.fire({ title: 'Başarılı!', text: res.message, icon: 'success' }).then(() => location.reload());
                         } else {
-                            Swal.fire('Hata!', res.message, 'error');
+                            Swal.fire({ title: 'Hata!', text: res.message, icon: 'error' });
                         }
                     });
                 }
@@ -119,9 +120,9 @@
                 if (result.isConfirmed) {
                     $.post('/Admin/User/Delete', { id: userId }, function (res) {
                         if (res.success) {
-                            Swal.fire('Silindi!', res.message, 'success').then(() => location.reload());
+                            Swal.fire({ title: 'Silindi!', text: res.message, icon: 'success' }).then(() => location.reload());
                         } else {
-                            Swal.fire('Hata!', res.message, 'error');
+                            Swal.fire({ title: 'Hata!', text: res.message, icon: 'error' });
                         }
                     });
                 }

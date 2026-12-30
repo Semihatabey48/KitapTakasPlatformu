@@ -1,0 +1,61 @@
+@using KitapTakasPlatformu.ViewModels
+@model ListingCommentsViewModel
+
+<section id="yorumlar" class="card shadow-sm col-md-8 mx-auto mt-4">
+    <div class="card-body p-4">
+        <h2 class="h5 section-title mb-1">Sorular ve Yorumlar (@Model.VisibleCount)</h2>
+        <p class="text-muted small mb-3">Yorumlar herkese açıktır; telefon veya adres gibi kişisel bilgilerinizi paylaşmayın.</p>
+
+        @if (TempData["CommentError"] is string error)
+        {
+            <div class="alert alert-danger py-2" role="alert">@error</div>
+        }
+
+        @if (!Model.IsApproved)
+        {
+            <p class="text-muted">İlan yayında olmadığı için yorum yapılamaz.</p>
+        }
+        else if (Model.CurrentUserId == null)
+        {
+            <p class="comment-login">
+                Yorum yazmak için
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Home", new { id = Model.ListingId })" class="fw-semibold">giriş yapın</a>.
+            </p>
+        }
+        else
+        {
+            <form asp-controller="Comment" asp-action="Create" method="post">
+                <input type="hidden" name="listingId" value="@Model.ListingId" />
+                <label for="yeni-yorum" class="form-label">
+                    @(Model.CurrentUserId == Model.ListingOwnerId ? "İlanına yorum ekle" : "İlan sahibine soru sor veya yorum yaz")
+                </label>
+                <textarea id="yeni-yorum" name="body" class="form-control" rows="3" required maxlength="@Comment.MaxLength"
+                          placeholder="Örn: Kitap hâlâ duruyor mu? Altı çizili sayfa var mı?"></textarea>
+                <div class="text-end mt-2">
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane me-1"></i> Gönder</button>
+                </div>
+            </form>
+        }
+
+        @if (Model.Comments.Count == 0)
+        {
+            <p class="text-muted text-center py-3 mb-0">Henüz yorum yok.</p>
+        }
+
+        @foreach (var comment in Model.Comments)
+        {
+            <div class="comment-thread">
+                <partial name="Components/ListingComments/_Comment" model="new CommentItemViewModel(comment, Model)" />
+                @if (comment.Replies.Count > 0)
+                {
+                    <div class="comment-replies">
+                        @foreach (var reply in comment.Replies)
+                        {
+                            <partial name="Components/ListingComments/_Comment" model="new CommentItemViewModel(reply, Model)" />
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

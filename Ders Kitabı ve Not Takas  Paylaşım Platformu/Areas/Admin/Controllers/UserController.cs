@@ -1,5 +1,6 @@
 ﻿using KitapTakasPlatformu.Data;
 using KitapTakasPlatformu.Models;
+using KitapTakasPlatformu.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -13,11 +14,15 @@ namespace KitapTakasPlatformu.Areas.Admin.Controllers
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly ApplicationDbContext _context;
+        private readonly ICommentService _commentService;
+        private readonly IListingPhotoStorage _photoStorage;
 
-        public UserController(UserManager<AppUser> userManager, ApplicationDbContext context)
+        public UserController(UserManager<AppUser> userManager, ApplicationDbContext context, ICommentService commentService, IListingPhotoStorage photoStorage)
         {
             _userManager = userManager;
             _context = context;
+            _commentService = commentService;
+            _photoStorage = photoStorage;
         }
 
         public async Task<IActionResult> Index()
@@ -71,8 +76,14 @@ namespace KitapTakasPlatformu.Areas.Admin.Controllers
             if (user == null)
                 return Json(new { success = false, message = "Kullanıcı bulunamadı." });
 
+            // Hesap silinemezse içerikler de geri gelsin
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            await _commentService.DeleteAllForUserAsync(id);
+
             // Kullanıcının ilanlarını önce temizle (Foreign Key hatası almamak için)
-            var userListings = await _context.Listings.Where(l => l.AppUserId == id).ToListAsync();
+            var userListings = await _context.Listings.Include(l => l.Photos).Where(l => l.AppUserId == id).ToListAsync();
+            var photoFiles = userListings.SelectMany(l => l.Photos).Select(p => p.FileName).ToList();
             if (userListings.Any())
             {
                 _context.Listings.RemoveRange(userListings);
@@ -82,6 +93,9 @@ namespace KitapTakasPlatformu.Areas.Admin.Controllers
             var result = await _userManager.DeleteAsync(user);
             if (!result.Succeeded)
                 return Json(new { success = false, message = "Kullanıcı silinirken bir hata oluştu." });
+
+            await transaction.CommitAsync();
+            _photoStorage.Delete(photoFiles);
 
             return Json(new { success = true, message = $"{user.FullName} başarıyla silindi." });
         }

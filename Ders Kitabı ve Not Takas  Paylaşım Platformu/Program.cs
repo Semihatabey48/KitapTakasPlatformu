@@ -1,14 +1,49 @@
 using KitapTakasPlatformu.Data;
 using KitapTakasPlatformu.Models;
 using KitapTakasPlatformu.Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+string? keyFolderError = null;
+if (!builder.Environment.IsDevelopment())
+{
+    // Canlı sunucudaki şifreler repoya girmeyen bu dosyada durur (bkz. CANLIYA-ALMA.md).
+    // Yerelde yanlışlıkla canlı veritabanına bağlanılmasın diye geliştirme ortamında okunmaz.
+    builder.Configuration
+        .AddJsonFile("appsettings.Secrets.json", optional: true)
+        .AddEnvironmentVariables();
+
+    // Anahtarlar diskte tutulmazsa hosting uygulamayı her yeniden başlattığında oturumlar ve
+    // gönderilmiş doğrulama / şifre sıfırlama bağlantıları geçersiz kalabilir.
+    var keyFolder = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys");
+    try
+    {
+        Directory.CreateDirectory(keyFolder);
+        var probe = Path.Combine(keyFolder, $"{Guid.NewGuid():N}.tmp");
+        File.WriteAllText(probe, "");
+        File.Delete(probe);
+        builder.Services.AddDataProtection()
+            .SetApplicationName("BookLoop")
+            .PersistKeysToFileSystem(new DirectoryInfo(keyFolder));
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+        keyFolderError = ex.Message;
+    }
+}
+
 // 1. Veritabanı Bağlantısı (MS SQL)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// E-posta: SMTP ayarlanmadan canlıya çıkılırsa kimse kilitlenmesin diye doğrulama zorunlu tutulmaz
+var emailOptions = builder.Configuration.GetSection("Email").Get<EmailOptions>() ?? new EmailOptions();
+builder.Services.AddSingleton(emailOptions);
+builder.Services.AddSingleton<IEmailService, EmailService>();
+builder.Services.AddMemoryCache();
 
 // 2. ASP.NET Core Identity ve Rol Yapısı
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
@@ -18,6 +53,8 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequiredLength = 6;
+    options.SignIn.RequireConfirmedEmail = emailOptions.IsConfigured || builder.Environment.IsDevelopment();
+    options.User.RequireUniqueEmail = true;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -30,10 +67,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // 3. Dependency Injection Servis Kaydı
 builder.Services.AddScoped<IListingService, ListingService>();
+builder.Services.AddSingleton<IListingPhotoStorage, ListingPhotoStorage>();
+builder.Services.AddScoped<ICommentService, CommentService>();
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+if (keyFolderError != null)
+    app.Logger.LogWarning("App_Data klasörüne yazılamıyor, oturumlar yeniden başlatmada düşebilir: {Error}", keyFolderError);
+
+if (!emailOptions.IsConfigured)
+    app.Logger.LogWarning("Email ayarları eksik (Host, From, SiteUrl): e-posta gönderilemeyecek.");
 
 if (!app.Environment.IsDevelopment())
 {
