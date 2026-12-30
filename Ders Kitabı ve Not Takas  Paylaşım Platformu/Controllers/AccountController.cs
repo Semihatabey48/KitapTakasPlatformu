@@ -55,7 +55,7 @@ namespace KitapTakasPlatformu.Controllers
 
 			if (result.IsLockedOut)
 			{
-				ModelState.AddModelError("", "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin veya şifrenizi sıfırlayın.");
+				ModelState.AddModelError("", "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.");
 				return View(model);
 			}
 
@@ -143,65 +143,6 @@ namespace KitapTakasPlatformu.Controllers
 
 			// Hesabın var olup olmadığı belli edilmez
 			return Message("E-postanı Kontrol Et", "Bu adrese ait doğrulanmamış bir hesap varsa yeni doğrulama bağlantısı gönderildi.");
-		}
-
-		[HttpGet]
-		public IActionResult ForgotPassword() => View();
-
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> ForgotPassword(EmailRequestViewModel model)
-		{
-			if (!CanSendEmail()) return View(model);
-
-			var user = await _userManager.FindByEmailAsync(model.Email);
-			if (user != null && TryStartCooldown("reset", user))
-			{
-				var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-				await _emailService.SendLinkAsync(user.Email!, "BookLoop şifre sıfırlama",
-					$"Merhaba {user.FullName}, şifreni sıfırlamak için aşağıdaki bağlantıyı kullan. Bağlantı 24 saat geçerlidir.",
-					"Şifremi Sıfırla",
-					Url.Action(nameof(ResetPassword), "Account", new { userId = user.Id, token })!);
-			}
-
-			return Message("E-postanı Kontrol Et", "Bu adrese ait bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gelmediyse spam klasörüne de bak.");
-		}
-
-		[HttpGet]
-		public IActionResult ResetPassword(string? userId, string? token)
-		{
-			if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
-				return RedirectToAction(nameof(ForgotPassword));
-
-			return View(new ResetPasswordViewModel { UserId = userId, Token = token });
-		}
-
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
-		{
-			if (!ModelState.IsValid) return View(model);
-
-			var user = await _userManager.FindByIdAsync(model.UserId);
-			var result = user == null ? null : await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
-			if (user == null || !result!.Succeeded)
-			{
-				ModelState.AddModelError("", "Bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir sıfırlama bağlantısı isteyin.");
-				return View(model);
-			}
-
-			// Bağlantı e-postaya gittiği için adresin sahibi olduğu da kanıtlanmış olur
-			if (!user.EmailConfirmed)
-			{
-				user.EmailConfirmed = true;
-				await _userManager.UpdateAsync(user);
-			}
-
-			// Hesabın sahibi hatalı denemeler yüzünden kilitli kalmasın
-			await _userManager.SetLockoutEndDateAsync(user, null);
-			await _userManager.ResetAccessFailedCountAsync(user);
-
-			return Message("Şifren Değişti", "Yeni şifrenle giriş yapabilirsin.");
 		}
 
 		[Authorize]
