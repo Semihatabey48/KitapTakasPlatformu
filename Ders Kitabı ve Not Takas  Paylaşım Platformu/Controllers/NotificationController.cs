@@ -26,6 +26,9 @@ namespace KitapTakasPlatformu.Controllers
             var notification = await _commentService.MarkReadAsync(id, UserId);
             if (notification == null) return RedirectToAction(nameof(Index));
 
+            if (notification.Type == Models.NotificationType.DegerlendirmeGeldi)
+                return RedirectToAction("Index", "Profile");
+
             if (notification.TradeOfferId != null)
                 return RedirectToAction("Index", "Offer", null, $"teklif-{notification.TradeOfferId}");
 

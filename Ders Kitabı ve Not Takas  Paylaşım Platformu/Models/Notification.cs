@@ -7,7 +7,8 @@ namespace KitapTakasPlatformu.Models
         TeklifKabulEdildi = 2,
         TeklifReddedildi = 3,
         TakastanVazgecildi = 4,
-        TakasTamamlandi = 5
+        TakasTamamlandi = 5,
+        DegerlendirmeGeldi = 6
     }
 
     // Yorum veya takas teklifi bildirimi; türüne göre CommentId ya da TradeOfferId doludur

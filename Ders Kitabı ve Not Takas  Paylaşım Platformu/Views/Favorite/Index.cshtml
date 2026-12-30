@@ -1,0 +1,24 @@
+@model List<KitapTakasPlatformu.Models.Listing>
+@{
+    ViewData["Title"] = "Favorilerim";
+}
+
+<div class="page-header mb-4 fade-up">
+    <h1 class="h3 fw-bold text-dark mb-1">Favorilerim</h1>
+    <p class="text-muted small mb-0">Kalbe bastığın ilanlar burada durur.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="empty-icon"><i class="fa-regular fa-heart fa-2x"></i></div>
+            <h5 class="fw-bold">Henüz favorin yok</h5>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-2">İlanlara Bak</a>
+        </div>
+    </div>
+}
+else
+{
+    @await Component.InvokeAsync("ListingCards", new { listings = Model })
+}

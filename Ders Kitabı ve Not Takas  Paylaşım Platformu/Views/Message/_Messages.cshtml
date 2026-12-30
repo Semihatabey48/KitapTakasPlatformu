@@ -1,0 +1,12 @@
+@model List<KitapTakasPlatformu.Models.Message>
+@using System.Security.Claims
+@{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+@foreach (var m in Model)
+{
+    <div class="message @(m.SenderId == userId ? "is-mine" : "")" data-id="@m.Id">
+        <div class="message-body">@m.Body</div>
+        <time datetime="@m.CreatedAt.ToString("s")">@m.CreatedAt.ToString("dd.MM.yyyy HH:mm")</time>
+    </div>
+}

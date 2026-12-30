@@ -19,7 +19,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light site-navbar sticky-top py-3">
+        <nav class="navbar navbar-expand-xl navbar-light site-navbar sticky-top py-3">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
                     <i class="fa-solid fa-book-open-reader brand-logo"></i>
@@ -29,7 +29,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1 mt-3 mt-lg-0">
+                    <ul class="navbar-nav me-auto ms-xl-4 gap-xl-1 mt-3 mt-xl-0">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
                                 <i class="fa-solid fa-compass me-1"></i> Vitrin
@@ -55,7 +55,7 @@
                         }
                     </ul>
 
-                    <ul class="navbar-nav align-items-lg-center gap-2">
+                    <ul class="navbar-nav align-items-xl-center gap-2">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             var currentUser = await UserManager.GetUserAsync(User);
@@ -70,19 +70,28 @@
                                 </li>
                             }
                             <li class="nav-item">
+                                @await Component.InvokeAsync("UnreadMessages")
+                            </li>
+                            <li class="nav-item">
                                 @await Component.InvokeAsync("UnreadNotifications")
                             </li>
                             <li class="nav-item">
-                                <a class="user-chip text-decoration-none" asp-area="" asp-controller="Account" asp-action="ChangePassword" title="Şifre değiştir">
-                                    <span class="avatar"><i class="fa-solid fa-user"></i></span> @displayName
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-light btn-sm" title="Çıkış">
-                                        <i class="fa-solid fa-right-from-bracket me-1"></i> Çıkış
+                                <div class="dropdown">
+                                    <button type="button" class="user-chip dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <span class="avatar"><i class="fa-solid fa-user"></i></span> <span class="user-name">@displayName</span>
                                     </button>
-                                </form>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index" asp-route-id="">Profilim</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Favorite" asp-action="Index">Favorilerim</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword">Şifre Değiştir</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                                <button type="submit" class="dropdown-item">Çıkış</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
                             </li>
                         }
                         else

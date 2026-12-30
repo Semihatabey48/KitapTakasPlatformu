@@ -82,6 +82,11 @@ namespace KitapTakasPlatformu.Areas.Admin.Controllers
             await using var transaction = await _context.Database.BeginTransactionAsync();
 
             await _commentService.DeleteAllForUserAsync(id);
+            await _context.Messages.Where(m => m.SenderId == id || m.RecipientId == id).ExecuteDeleteAsync();
+            await _context.UserBlocks.Where(b => b.BlockerId == id || b.BlockedId == id).ExecuteDeleteAsync();
+            await _context.Favorites.Where(f => f.AppUserId == id).ExecuteDeleteAsync();
+            await _context.Reviews.Where(r => r.ReviewerId == id || r.ReviewedUserId == id).ExecuteDeleteAsync();
+            await _context.Reports.Where(r => r.ReporterId == id || r.ReportedUserId == id).ExecuteDeleteAsync();
 
             // Kullanıcının ilanlarını önce temizle (Foreign Key hatası almamak için)
             var userListings = await _context.Listings.Include(l => l.Photos).Where(l => l.AppUserId == id).ToListAsync();

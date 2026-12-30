@@ -22,6 +22,7 @@ namespace KitapTakasPlatformu.ViewModels
         public bool IsReply => Comment.ParentCommentId != null;
         public bool IsListingOwner => Comment.AppUserId == Page.ListingOwnerId;
         public bool CanReply => Page.CurrentUserId != null && Page.IsApproved;
+        public bool CanReport => CanReply && Comment.AppUserId != Page.CurrentUserId;
         public bool CanDelete => Page.CurrentUserId != null
             && (Page.IsAdmin || Comment.AppUserId == Page.CurrentUserId);
     }

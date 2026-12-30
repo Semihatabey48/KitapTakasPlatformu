@@ -58,6 +58,12 @@
                             <i class="fa-solid fa-users"></i> Kullanıcılar
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link @NavActive("Report")" asp-area="Admin" asp-controller="Report" asp-action="Index">
+                            <i class="fa-solid fa-flag"></i> Şikayetler
+                            @await Component.InvokeAsync("OpenReportsCount")
+                        </a>
+                    </li>
                     <li><div class="nav-section">Site</div></li>
                     <li class="nav-item">
                         <a class="nav-link link-site" asp-area="" asp-controller="Home" asp-action="Index">

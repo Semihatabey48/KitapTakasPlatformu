@@ -1,9 +1,10 @@
 ﻿@model KitapTakasPlatformu.Models.Listing
+@using System.Security.Claims
 @{
     ViewData["Title"] = Model.Title;
 }
 
-<div class="card shadow-sm col-md-8 mx-auto">
+<div class="card shadow-sm col-md-8 mx-auto position-relative">
     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
         <h4 class="mb-0 text-white">@Model.Title</h4>
         <span class="badge bg-light text-dark">@Html.DisplayFor(m => m.Type)</span>
@@ -58,7 +59,8 @@
         <div class="bg-light p-3 rounded">
             <h6 class="fw-bold mb-1">Paylaşan Öğrenci</h6>
             <p class="mb-0">
-                <strong>Ad Soyad:</strong> @Model.AppUser?.FullName <br />
+                <strong>Ad Soyad:</strong> <a asp-controller="Profile" asp-action="Index" asp-route-id="@Model.AppUserId">@Model.AppUser?.FullName</a>
+                · @await Component.InvokeAsync("UserRating", new { userId = Model.AppUserId }) <br />
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <strong>E-posta:</strong> <a href="mailto:@Model.AppUser?.Email">@Model.AppUser?.Email</a>
@@ -71,7 +73,21 @@
         </div>
     </div>
     <div class="card-footer bg-white">
-        <a asp-action="Index" class="btn btn-secondary">Vitrine Dön</a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a asp-action="Index" class="btn btn-secondary">Vitrine Dön</a>
+            @if (Model.IsApproved)
+            {
+                <partial name="_FavoriteButton" model="(Model.Id, (bool)ViewBag.IsFavorite)" />
+            }
+            @if (Model.AppUserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+            {
+                <a asp-controller="Message" asp-action="With" asp-route-id="@Model.AppUserId" asp-route-taslak="@($"\"{Model.Title}\" ilanın hakkında: ")" class="btn btn-primary"><i class="fa-solid fa-envelope me-1"></i> Mesaj Gönder</a>
+                if (Model.IsApproved)
+                {
+                    <a asp-controller="Report" asp-action="Create" asp-route-listingId="@Model.Id" class="text-muted small ms-auto">Şikayet et</a>
+                }
+            }
+        </div>
     </div>
 </div>
 

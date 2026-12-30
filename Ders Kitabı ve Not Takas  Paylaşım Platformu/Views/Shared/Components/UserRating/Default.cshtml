@@ -1,0 +1,9 @@
+@model KitapTakasPlatformu.ViewModels.UserRatingViewModel
+@if (Model.Count > 0)
+{
+    <span class="text-nowrap"><i class="fa-solid fa-star star-icon" aria-hidden="true"></i> @Model.Average.ToString("0.0") <span class="text-muted">(@Model.Count değerlendirme)</span></span>
+}
+else
+{
+    <span class="text-muted">Henüz değerlendirme yok</span>
+}

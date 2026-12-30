@@ -1,0 +1,39 @@
+@model List<KitapTakasPlatformu.Services.ConversationSummary>
+@{
+    ViewData["Title"] = "Mesajlarım";
+}
+
+<div class="page-header mb-4 fade-up">
+    <h1 class="h3 fw-bold text-dark mb-1">Mesajlarım</h1>
+    <p class="text-muted small mb-0">Yalnızca sen ve karşındaki üye görür.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="empty-icon"><i class="fa-regular fa-envelope fa-2x"></i></div>
+            <h5 class="fw-bold">Henüz mesajın yok</h5>
+            <p class="text-muted mb-0">Bir ilanı açıp "Mesaj Gönder" ile sahibine yazabilirsin.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card overflow-hidden fade-up">
+        @foreach (var c in Model)
+        {
+            <a asp-action="With" asp-route-id="@c.Other.Id" class="notification-item @(c.UnreadCount > 0 ? "is-unread" : "")">
+                <div class="d-flex justify-content-between gap-2">
+                    <strong>@c.Other.FullName</strong>
+                    @if (c.UnreadCount > 0)
+                    {
+                        <span class="badge bg-danger rounded-pill">@c.UnreadCount</span>
+                    }
+                </div>
+                <div class="text-muted small text-truncate">@(c.Last.RecipientId == c.Other.Id ? "Sen: " : "")@c.Last.Body</div>
+                <div class="text-muted small">@c.Last.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+            </a>
+        }
+    </div>
+}

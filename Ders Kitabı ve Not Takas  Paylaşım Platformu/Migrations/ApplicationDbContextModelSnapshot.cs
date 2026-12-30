@@ -185,6 +185,24 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.ToTable("Departments");
                 });
 
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Favorite", b =>
+                {
+                    b.Property<string>("AppUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("AppUserId", "ListingId");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("Favorites");
+                });
+
             modelBuilder.Entity("KitapTakasPlatformu.Models.Listing", b =>
                 {
                     b.Property<int>("Id")
@@ -261,6 +279,42 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.ToTable("ListingPhotos");
                 });
 
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RecipientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("RecipientId", "IsRead");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("KitapTakasPlatformu.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -299,6 +353,97 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CommentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsResolved")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReportedUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ReporterId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("TargetText")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportedUserId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.ToTable("Reports");
+                });
+
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewedUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ReviewerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TradeOfferId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewedUserId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.HasIndex("TradeOfferId", "ReviewerId")
+                        .IsUnique()
+                        .HasFilter("[TradeOfferId] IS NOT NULL");
+
+                    b.ToTable("Reviews");
+                });
+
             modelBuilder.Entity("KitapTakasPlatformu.Models.TradeOffer", b =>
                 {
                     b.Property<int>("Id")
@@ -330,6 +475,21 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.HasIndex("OfferedListingId");
 
                     b.ToTable("TradeOffers");
+                });
+
+            modelBuilder.Entity("KitapTakasPlatformu.Models.UserBlock", b =>
+                {
+                    b.Property<string>("BlockerId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("BlockedId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("BlockerId", "BlockedId");
+
+                    b.HasIndex("BlockedId");
+
+                    b.ToTable("UserBlocks");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -502,6 +662,23 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.Navigation("Department");
                 });
 
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Favorite", b =>
+                {
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KitapTakasPlatformu.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+                });
+
             modelBuilder.Entity("KitapTakasPlatformu.Models.Listing", b =>
                 {
                     b.HasOne("KitapTakasPlatformu.Models.AppUser", "AppUser")
@@ -529,6 +706,25 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Message", b =>
+                {
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Sender");
+                });
+
             modelBuilder.Entity("KitapTakasPlatformu.Models.Notification", b =>
                 {
                     b.HasOne("KitapTakasPlatformu.Models.AppUser", "AppUser")
@@ -554,6 +750,51 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.Navigation("TradeOffer");
                 });
 
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Report", b =>
+                {
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", "ReportedUser")
+                        .WithMany()
+                        .HasForeignKey("ReportedUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("ReportedUser");
+
+                    b.Navigation("Reporter");
+                });
+
+            modelBuilder.Entity("KitapTakasPlatformu.Models.Review", b =>
+                {
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", "ReviewedUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KitapTakasPlatformu.Models.TradeOffer", "TradeOffer")
+                        .WithMany()
+                        .HasForeignKey("TradeOfferId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ReviewedUser");
+
+                    b.Navigation("Reviewer");
+
+                    b.Navigation("TradeOffer");
+                });
+
             modelBuilder.Entity("KitapTakasPlatformu.Models.TradeOffer", b =>
                 {
                     b.HasOne("KitapTakasPlatformu.Models.Listing", "Listing")
@@ -571,6 +812,21 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.Navigation("Listing");
 
                     b.Navigation("OfferedListing");
+                });
+
+            modelBuilder.Entity("KitapTakasPlatformu.Models.UserBlock", b =>
+                {
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("BlockedId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KitapTakasPlatformu.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("BlockerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

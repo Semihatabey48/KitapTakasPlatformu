@@ -12,7 +12,7 @@ else
     <article id="yorum-@c.Id" class="comment">
         <div class="listing-meta flex-wrap small">
             <span class="avatar-sm"><i class="fa-solid fa-user"></i></span>
-            <strong class="text-dark">@c.AppUser?.FullName</strong>
+            <a asp-controller="Profile" asp-action="Index" asp-route-id="@c.AppUserId" class="text-dark fw-bold">@c.AppUser?.FullName</a>
             @if (Model.IsListingOwner)
             {
                 <span class="badge badge-soft-success">İlan Sahibi</span>
@@ -35,6 +35,10 @@ else
                         </div>
                     </form>
                 </details>
+            }
+            @if (Model.CanReport)
+            {
+                <a asp-controller="Report" asp-action="Create" asp-route-commentId="@c.Id" class="text-muted">Bildir</a>
             }
             @if (Model.CanDelete)
             {

@@ -1,0 +1,67 @@
+@model KitapTakasPlatformu.ViewModels.ConversationViewModel
+@{
+    ViewData["Title"] = Model.Other.FullName + " ile Mesajlar";
+}
+
+<div class="card col-lg-8 mx-auto">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
+        <h1 class="h5 mb-0">
+            <a asp-action="Index" class="me-2" aria-label="Mesajlarıma dön"><i class="fa-solid fa-arrow-left"></i></a>
+            <a asp-controller="Profile" asp-action="Index" asp-route-id="@Model.Other.Id" class="text-dark">@Model.Other.FullName</a>
+        </h1>
+        <div class="d-flex gap-3 align-items-center small">
+            <a asp-controller="Report" asp-action="Create" asp-route-userId="@Model.Other.Id" class="text-muted">Şikayet et</a>
+            <form asp-action="ToggleBlock" asp-route-id="@Model.Other.Id" method="post">
+                <button type="submit" class="comment-delete">@(Model.IsBlocked ? "Engeli kaldır" : "Engelle")</button>
+            </form>
+        </div>
+    </div>
+    <div id="messages" class="message-list" data-url="@Url.Action("New", new { id = Model.Other.Id })" aria-live="polite">
+        @if (Model.Messages.Count == 0)
+        {
+            <p class="text-muted text-center my-4" id="noMessages">İlk mesajı sen yaz.</p>
+        }
+        <partial name="_Messages" model="Model.Messages" />
+    </div>
+    <div class="card-footer p-3">
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger py-2" role="alert">@error</div>
+        }
+        @if (Model.IsBlocked)
+        {
+            <p class="mb-0 text-muted">Bu üyeyi engelledin. Mesajlaşmak için engeli kaldır.</p>
+        }
+        else
+        {
+            <form asp-action="Send" asp-route-id="@Model.Other.Id" method="post" class="d-flex gap-2 align-items-end">
+                <textarea name="body" class="form-control" rows="2" required maxlength="@Message.MaxLength" aria-label="Mesajınız" placeholder="Mesajını yaz...">@(TempData["Draft"] ?? Context.Request.Query["taslak"].ToString())</textarea>
+                <button type="submit" class="btn btn-primary" aria-label="Gönder"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const list = document.getElementById('messages');
+        list.scrollTop = list.scrollHeight;
+        let loading = false;
+        setInterval(async function () {
+            if (document.hidden || loading) return;
+            loading = true;
+            try {
+                const last = [...list.querySelectorAll('.message')].pop()?.dataset.id ?? 0;
+                const response = await fetch(`${list.dataset.url}?after=${last}`);
+                if (!response.ok || response.redirected) return;
+                const html = await response.text();
+                if (html.includes('class="message')) {
+                    document.getElementById('noMessages')?.remove();
+                    list.insertAdjacentHTML('beforeend', html);
+                    list.scrollTop = list.scrollHeight;
+                }
+            } catch { /* bağlantı koptuysa sonraki denemede alınır */ }
+            finally { loading = false; }
+        }, 8000);
+    </script>
+}

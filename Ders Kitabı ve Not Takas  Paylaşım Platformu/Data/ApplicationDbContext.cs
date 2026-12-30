@@ -17,6 +17,11 @@ namespace KitapTakasPlatformu.Data
         public DbSet<ListingPhoto> ListingPhotos { get; set; }
         public DbSet<Comment> Comments { get; set; }
         public DbSet<TradeOffer> TradeOffers { get; set; }
+        public DbSet<Message> Messages { get; set; }
+        public DbSet<UserBlock> UserBlocks { get; set; }
+        public DbSet<Favorite> Favorites { get; set; }
+        public DbSet<Review> Reviews { get; set; }
+        public DbSet<Report> Reports { get; set; }
         public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -52,6 +57,43 @@ namespace KitapTakasPlatformu.Data
                     .HasForeignKey(c => c.AppUserId).OnDelete(DeleteBehavior.NoAction);
                 e.HasOne(c => c.ParentComment).WithMany(c => c.Replies)
                     .HasForeignKey(c => c.ParentCommentId).OnDelete(DeleteBehavior.NoAction);
+            });
+
+            // Kullanıcıya bağlı ilişkilerde cascade yok (SQL Server "multiple cascade paths");
+            // hesap silinirken Admin/UserController temizler
+            builder.Entity<Message>(e =>
+            {
+                e.HasOne(m => m.Sender).WithMany().HasForeignKey(m => m.SenderId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(m => m.Recipient).WithMany().HasForeignKey(m => m.RecipientId).OnDelete(DeleteBehavior.NoAction);
+                e.HasIndex(m => new { m.RecipientId, m.IsRead });
+            });
+
+            builder.Entity<UserBlock>(e =>
+            {
+                e.HasKey(b => new { b.BlockerId, b.BlockedId });
+                e.HasOne<AppUser>().WithMany().HasForeignKey(b => b.BlockerId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne<AppUser>().WithMany().HasForeignKey(b => b.BlockedId).OnDelete(DeleteBehavior.NoAction);
+            });
+
+            builder.Entity<Favorite>(e =>
+            {
+                e.HasKey(f => new { f.AppUserId, f.ListingId });
+                e.HasOne<AppUser>().WithMany().HasForeignKey(f => f.AppUserId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(f => f.Listing).WithMany().HasForeignKey(f => f.ListingId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<Review>(e =>
+            {
+                e.HasOne(r => r.TradeOffer).WithMany().HasForeignKey(r => r.TradeOfferId).OnDelete(DeleteBehavior.SetNull);
+                e.HasOne(r => r.Reviewer).WithMany().HasForeignKey(r => r.ReviewerId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(r => r.ReviewedUser).WithMany().HasForeignKey(r => r.ReviewedUserId).OnDelete(DeleteBehavior.NoAction);
+                e.HasIndex(r => new { r.TradeOfferId, r.ReviewerId }).IsUnique().HasFilter("[TradeOfferId] IS NOT NULL");
+            });
+
+            builder.Entity<Report>(e =>
+            {
+                e.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(r => r.ReportedUser).WithMany().HasForeignKey(r => r.ReportedUserId).OnDelete(DeleteBehavior.NoAction);
             });
 
             // Teklif iki ilana bağlı olduğu için cascade kullanılamıyor (bkz. TradeOfferService.RemoveForListingsAsync)

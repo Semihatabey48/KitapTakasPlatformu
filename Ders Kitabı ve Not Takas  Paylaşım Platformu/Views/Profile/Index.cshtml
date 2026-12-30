@@ -1,0 +1,60 @@
+@model KitapTakasPlatformu.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = Model.User.FullName;
+}
+
+<div class="page-header d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4 fade-up">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">@Model.User.FullName</h1>
+        <div>@await Component.InvokeAsync("UserRating", new { userId = Model.User.Id })</div>
+        <p class="text-muted small mb-0">@Model.User.CreatedAt.ToString("dd.MM.yyyy") tarihinden beri üye</p>
+    </div>
+    @if (Model.IsSelf)
+    {
+        <span class="text-muted small">Profilin herkese böyle görünür.</span>
+    }
+    else
+    {
+        <div class="d-flex gap-3 align-items-center">
+            <a asp-controller="Report" asp-action="Create" asp-route-userId="@Model.User.Id" class="text-muted small">Şikayet et</a>
+            <a asp-controller="Message" asp-action="With" asp-route-id="@Model.User.Id" class="btn btn-primary"><i class="fa-solid fa-envelope me-1"></i> Mesaj Gönder</a>
+        </div>
+    }
+</div>
+
+<h2 class="h4 section-title mb-3">İlanları</h2>
+@if (Model.Listings.Count == 0)
+{
+    <p class="text-muted">Yayında ilanı yok.</p>
+}
+else
+{
+    @await Component.InvokeAsync("ListingCards", new { listings = Model.Listings })
+}
+
+<h2 class="h4 section-title mt-5 mb-3">Değerlendirmeler</h2>
+@if (Model.Reviews.Count == 0)
+{
+    <p class="text-muted">Tamamlanan takaslardan sonra yapılan değerlendirmeler burada görünür.</p>
+}
+@foreach (var r in Model.Reviews)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-2 small">
+                <strong class="text-dark">@r.Reviewer?.FullName</strong>
+                <span class="text-muted">@r.CreatedAt.ToString("dd.MM.yyyy")</span>
+            </div>
+            <div role="img" aria-label="5 üzerinden @r.Stars">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    <i class="@(i <= r.Stars ? "fa-solid" : "fa-regular") fa-star star-icon"></i>
+                }
+            </div>
+            @if (r.Comment != null)
+            {
+                <p class="comment-body mb-0">@r.Comment</p>
+            }
+        </div>
+    </div>
+}

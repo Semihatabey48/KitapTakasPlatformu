@@ -1,0 +1,13 @@
+@model (int ListingId, bool IsFavorite)
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <button type="button" class="favorite-button" data-favorite="@Model.ListingId" aria-pressed="@(Model.IsFavorite ? "true" : "false")" aria-label="Favorilere ekle" title="Favori">
+        <i class="@(Model.IsFavorite ? "fa-solid" : "fa-regular") fa-heart"></i>
+    </button>
+}
+else
+{
+    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Home", new { id = Model.ListingId })" class="favorite-button" aria-label="Favorilere eklemek için giriş yap" title="Favori">
+        <i class="fa-regular fa-heart"></i>
+    </a>
+}

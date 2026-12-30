@@ -15,15 +15,13 @@ namespace KitapTakasPlatformu.Controllers
     {
         private readonly IListingService _listingService;
         private readonly ApplicationDbContext _context;
-        private readonly ICommentService _commentService;
         private readonly IListingPhotoStorage _photoStorage;
         private readonly ITradeOfferService _offerService;
 
-        public HomeController(IListingService listingService, ApplicationDbContext context, ICommentService commentService, IListingPhotoStorage photoStorage, ITradeOfferService offerService)
+        public HomeController(IListingService listingService, ApplicationDbContext context, IListingPhotoStorage photoStorage, ITradeOfferService offerService)
         {
             _listingService = listingService;
             _context = context;
-            _commentService = commentService;
             _photoStorage = photoStorage;
             _offerService = offerService;
         }
@@ -44,7 +42,6 @@ namespace KitapTakasPlatformu.Controllers
             ViewBag.CurrentPage = page;
             ViewBag.TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
             ViewBag.TotalCount = totalCount;
-            ViewBag.CommentCounts = await _commentService.GetCountsAsync(items.Select(x => x.Id));
 
             return View(items);
         }
@@ -56,6 +53,9 @@ namespace KitapTakasPlatformu.Controllers
             if (listing == null || (!listing.IsApproved && !User.IsInRole("Admin") && listing.AppUserId != CurrentUserId))
                 return NotFound();
 
+            var userId = CurrentUserId;
+            ViewBag.IsFavorite = userId != null
+                && await _context.Favorites.AnyAsync(f => f.AppUserId == userId && f.ListingId == id);
             return View(listing);
         }
 

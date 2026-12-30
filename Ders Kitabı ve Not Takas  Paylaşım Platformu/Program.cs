@@ -75,6 +75,7 @@ builder.Services.AddScoped<IListingService, ListingService>();
 builder.Services.AddSingleton<IListingPhotoStorage, ListingPhotoStorage>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<ITradeOfferService, TradeOfferService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
 
 // Bütün POST isteklerinde CSRF token zorunlu; AJAX istekleri için bkz. wwwroot/js/site.js
 builder.Services.AddControllersWithViews(options =>

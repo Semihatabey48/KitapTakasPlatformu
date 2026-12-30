@@ -1,0 +1,68 @@
+@model List<KitapTakasPlatformu.ViewModels.ListingCardViewModel>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var card in Model)
+    {
+        var item = card.Listing;
+        <div class="col">
+            <div class="card h-100 listing-card bg-white fade-up">
+                <partial name="_FavoriteButton" model="(item.Id, card.IsFavorite)" />
+                <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id" class="listing-photo" tabindex="-1" aria-hidden="true">
+                    @if (item.Photos.FirstOrDefault() is { } cover)
+                    {
+                        <img src="@cover.Url" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <i class="fa-solid fa-book-open fa-2x"></i>
+                    }
+                    @if (item.Status != ListingStatus.Musait)
+                    {
+                        <span class="badge badge-soft-warning">@Html.DisplayFor(_ => item.Status)</span>
+                    }
+                </a>
+                <div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge badge-soft-primary px-2 py-1">
+                            @(item.Course != null ? item.Course.Code : (!string.IsNullOrWhiteSpace(item.CustomCourseName) ? item.CustomCourseName : "Genel"))
+                        </span>
+                        <span class="badge badge-soft-muted px-2 py-1">
+                            <i class="fa-solid fa-tag me-1 text-muted"></i>@Html.DisplayFor(_ => item.Type)
+                        </span>
+                    </div>
+
+                    <h5 class="card-title fw-bold text-dark mb-1">@item.Title</h5>
+                    <p class="text-muted small mb-3">
+                        <i class="fa-solid fa-book me-1"></i>
+                        @if (item.Course != null)
+                        {
+                            @($"{item.Course.Department?.Name} • {item.Course.Name}")
+                        }
+                        else if (!string.IsNullOrWhiteSpace(item.CustomCourseName))
+                        {
+                            @item.CustomCourseName
+                        }
+                        else
+                        {
+                            <span>Genel Kaynak</span>
+                        }
+                    </p>
+
+                    <p class="card-text text-secondary small flex-grow-1">
+                        @(item.Description.Length > 110 ? item.Description.Substring(0, 110) + "..." : item.Description)
+                    </p>
+
+                    <div class="pt-3 mt-3 border-top d-flex justify-content-between align-items-center">
+                        <div class="small text-muted listing-meta">
+                            <span class="avatar-sm"><i class="fa-solid fa-user"></i></span> <a asp-controller="Profile" asp-action="Index" asp-route-id="@item.AppUserId" class="text-reset">@item.AppUser?.FullName</a>
+                            <span class="text-nowrap" title="Yorum sayısı"><i class="fa-regular fa-comment me-1"></i>@card.CommentCount</span>
+                        </div>
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            İncele <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

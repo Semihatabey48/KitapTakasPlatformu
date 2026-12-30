@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using KitapTakasPlatformu.Data;
 using KitapTakasPlatformu.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace KitapTakasPlatformu.Controllers
 {
@@ -9,16 +11,25 @@ namespace KitapTakasPlatformu.Controllers
     public class OfferController : Controller
     {
         private readonly ITradeOfferService _offerService;
+        private readonly ApplicationDbContext _context;
 
-        public OfferController(ITradeOfferService offerService)
+        public OfferController(ITradeOfferService offerService, ApplicationDbContext context)
         {
             _offerService = offerService;
+            _context = context;
         }
 
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        public async Task<IActionResult> Index() =>
-            View(await _offerService.GetForUserAsync(UserId, take: 100));
+        public async Task<IActionResult> Index()
+        {
+            var userId = UserId;
+            ViewBag.ReviewedOfferIds = await _context.Reviews
+                .Where(r => r.ReviewerId == userId && r.TradeOfferId != null)
+                .Select(r => r.TradeOfferId!.Value)
+                .ToListAsync();
+            return View(await _offerService.GetForUserAsync(userId, take: 100));
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]

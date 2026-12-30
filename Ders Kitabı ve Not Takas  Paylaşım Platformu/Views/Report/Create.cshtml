@@ -1,0 +1,38 @@
+@model KitapTakasPlatformu.ViewModels.ReportFormViewModel
+@{
+    ViewData["Title"] = "Şikayet Et";
+}
+
+<div class="card form-card col-lg-7 mx-auto fade-up">
+    <div class="form-card-header">
+        <h1 class="h4 fw-bold">Şikayet Et</h1>
+        <p>Şikayetini yalnızca yöneticiler görür.</p>
+    </div>
+    <div class="card-body p-4">
+        <p class="comment-login comment-body">@Model.TargetDescription</p>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="ListingId" />
+            <input type="hidden" asp-for="CommentId" />
+            <input type="hidden" asp-for="UserId" />
+            <div class="mb-3">
+                <label asp-for="Reason" class="form-label"></label>
+                <select asp-for="Reason" asp-items="Html.GetEnumSelectList<ReportReason>()" class="form-select">
+                    <option value="">Seçiniz</option>
+                </select>
+                <span asp-validation-for="Reason" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Details" class="form-label"></label>
+                <textarea asp-for="Details" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="Details" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Şikayeti Gönder</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-light">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
