@@ -70,7 +70,7 @@ namespace KitapTakasPlatformu.Data
             }
 
             // 3. Örnek Bölüm ve Ders ekle (Tablo boşsa)
-            if (!context.Departments.Any())
+            if (!context.Departments.Any() && !context.Courses.Any())
             {
                 var dept1 = new Department { Name = "Bilgisayar Mühendisliği" };
                 var dept2 = new Department { Name = "Elektrik-Elektronik Mühendisliği" };

@@ -1,4 +1,6 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+// Kendi sitemize giden AJAX POST isteklerine CSRF token ekler (dış sitelere gönderilmez)
+$.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+    if (!options.crossDomain && options.type.toUpperCase() !== 'GET') {
+        jqXHR.setRequestHeader('RequestVerificationToken', $('meta[name="csrf-token"]').attr('content'));
+    }
+});

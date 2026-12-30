@@ -29,6 +29,7 @@ namespace KitapTakasPlatformu.Controllers
         public async Task<IActionResult> Index(int? departmentId, int? courseId, ListingType? type, string? search, int page = 1)
         {
             int pageSize = 6;
+            page = Math.Clamp(page, 1, 100_000);
             var (items, totalCount) = await _listingService.GetApprovedListingsAsync(departmentId, courseId, type, search, page, pageSize);
 
             ViewBag.Departments = new SelectList(await _context.Departments.ToListAsync(), "Id", "Name", departmentId);

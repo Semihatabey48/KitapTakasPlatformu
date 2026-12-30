@@ -1,6 +1,7 @@
 using KitapTakasPlatformu.Models;
 using KitapTakasPlatformu.Services;
 using KitapTakasPlatformu.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -38,7 +39,7 @@ namespace KitapTakasPlatformu.Controllers
 			if (!ModelState.IsValid) return View(model);
 
 			var result = await _signInManager.PasswordSignInAsync(
-				model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+				model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
 
 			if (result.Succeeded)
 			{
@@ -50,6 +51,12 @@ namespace KitapTakasPlatformu.Controllers
 					return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
 
 				return RedirectToAction("Index", "Home");
+			}
+
+			if (result.IsLockedOut)
+			{
+				ModelState.AddModelError("", "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin veya şifrenizi sıfırlayın.");
+				return View(model);
 			}
 
 			if (result.IsNotAllowed)
@@ -190,7 +197,37 @@ namespace KitapTakasPlatformu.Controllers
 				await _userManager.UpdateAsync(user);
 			}
 
+			// Hesabın sahibi hatalı denemeler yüzünden kilitli kalmasın
+			await _userManager.SetLockoutEndDateAsync(user, null);
+			await _userManager.ResetAccessFailedCountAsync(user);
+
 			return Message("Şifren Değişti", "Yeni şifrenle giriş yapabilirsin.");
+		}
+
+		[Authorize]
+		[HttpGet]
+		public IActionResult ChangePassword() => View();
+
+		[Authorize]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+		{
+			if (!ModelState.IsValid) return View(model);
+
+			var user = await _userManager.GetUserAsync(User);
+			if (user == null) return Challenge();
+
+			var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.Password);
+			if (!result.Succeeded)
+			{
+				ModelState.AddModelError(nameof(model.CurrentPassword), "Mevcut şifreniz hatalı.");
+				return View(model);
+			}
+
+			await _signInManager.RefreshSignInAsync(user);
+			TempData["Success"] = "Şifreniz değiştirildi.";
+			return RedirectToAction("Index", "Home");
 		}
 
 		[HttpPost]

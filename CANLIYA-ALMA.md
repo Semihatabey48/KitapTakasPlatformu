@@ -39,7 +39,7 @@ Uygulamanın ana klasörüne (`web.config` ile aynı yere, `wwwroot` içine değ
 
 ## 4. Kontrol
 1. `admin@isubu.edu.tr` ile **yeni** şifre giriş yapıyor, eskisi yapmıyor olmalı.
-2. Site ve bir ilan detayı açılıyor mu? (Açılmıyorsa veritabanı güncellemesi başarısız olmuştur, loga bakın.)
+2. Site ve bir ilan detayı açılıyor mu? (Açılmıyorsa sunucudaki `web.config` içinde `stdoutLogEnabled="true"` yapın, `logs` klasörü oluşturup siteyi yeniden başlatın; hata oraya yazılır. Sonra geri kapatın.)
 3. Kendi e-postanızla kayıt olun: doğrulama e-postası geliyor mu?
 4. "Şifremi unuttum" bağlantısı doğru site adresini açıyor mu?
 5. Fotoğraflı bir ilan ekleyin, admin olarak onaylayın, vitrinde görün.

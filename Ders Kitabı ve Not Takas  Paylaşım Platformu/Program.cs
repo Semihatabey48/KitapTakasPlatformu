@@ -3,6 +3,7 @@ using KitapTakasPlatformu.Models;
 using KitapTakasPlatformu.Services;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -55,6 +56,10 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     options.Password.RequiredLength = 6;
     options.SignIn.RequireConfirmedEmail = emailOptions.IsConfigured || builder.Environment.IsDevelopment();
     options.User.RequireUniqueEmail = true;
+
+    // Şifre deneme saldırısı önlemi
+    options.Lockout.MaxFailedAccessAttempts = 10;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -70,7 +75,9 @@ builder.Services.AddScoped<IListingService, ListingService>();
 builder.Services.AddSingleton<IListingPhotoStorage, ListingPhotoStorage>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 
-builder.Services.AddControllersWithViews();
+// Bütün POST isteklerinde CSRF token zorunlu; AJAX istekleri için bkz. wwwroot/js/site.js
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 var app = builder.Build();
 
@@ -114,8 +121,14 @@ using (var scope = app.Services.CreateScope())
         var db = services.GetRequiredService<ApplicationDbContext>();
         db.Database.Migrate();
 
+        // Örnek dersler yalnızca boş veritabanına eklenir; yoksa adminin sildiği veya
+        // adını değiştirdiği kayıtlar her yeniden başlatmada geri gelirdi
+        bool isFirstRun = !await db.Courses.AnyAsync() && !await db.Departments.AnyAsync();
+
         await DbInitializer.SeedAsync(services);
 
+        if (isFirstRun)
+        {
         var context = db;
 
     var deptName = "Bilgisayar Mühendisliği";
@@ -195,6 +208,7 @@ using (var scope = app.Services.CreateScope())
     }
 
         await context.SaveChangesAsync();
+        }
     }
     catch (Exception ex)
     {

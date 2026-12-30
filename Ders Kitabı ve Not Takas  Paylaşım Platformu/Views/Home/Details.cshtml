@@ -40,8 +40,15 @@
             <div class="alert alert-warning py-2">Bu ilan <strong>@Html.DisplayFor(m => m.Status)</strong> durumunda.</div>
         }
         <p class="text-muted mb-3">
-            <strong>Bölüm:</strong> @Model.Course?.Department?.Name <br />
-            <strong>Ders:</strong> @Model.Course?.Code - @Model.Course?.Name <br />
+            @if (Model.Course != null)
+            {
+                <strong>Bölüm:</strong> @Model.Course.Department?.Name <br />
+                <strong>Ders:</strong> @($"{Model.Course.Code} - {Model.Course.Name}") <br />
+            }
+            else
+            {
+                <strong>Ders / Konu:</strong> @(string.IsNullOrWhiteSpace(Model.CustomCourseName) ? "Genel" : Model.CustomCourseName) <br />
+            }
             <strong>Yayın Tarihi:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
         </p>
         <hr />
@@ -52,7 +59,14 @@
             <h6 class="fw-bold mb-1">Paylaşan Öğrenci</h6>
             <p class="mb-0">
                 <strong>Ad Soyad:</strong> @Model.AppUser?.FullName <br />
-                <strong>E-posta:</strong> <a href="mailto:@Model.AppUser?.Email">@Model.AppUser?.Email</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <strong>E-posta:</strong> <a href="mailto:@Model.AppUser?.Email">@Model.AppUser?.Email</a>
+                }
+                else
+                {
+                    <span class="text-muted small">İletişim bilgisini görmek için <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Home", new { id = Model.Id })">giriş yapın</a>.</span>
+                }
             </p>
         </div>
     </div>

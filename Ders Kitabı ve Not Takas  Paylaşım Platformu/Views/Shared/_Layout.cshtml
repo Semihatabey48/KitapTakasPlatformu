@@ -1,11 +1,13 @@
 @using Microsoft.AspNetCore.Identity
 @using KitapTakasPlatformu.Models
 @inject UserManager<AppUser> UserManager
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <title>@ViewData["Title"] - BookLoop</title>
     <meta name="description" content="BookLoop — Öğrenciler arası ücretsiz ders kitabı, ders notu ve kaynak takas/paylaşım platformu." />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -66,9 +68,9 @@
                                 @await Component.InvokeAsync("UnreadNotifications")
                             </li>
                             <li class="nav-item">
-                                <span class="user-chip">
+                                <a class="user-chip text-decoration-none" asp-area="" asp-controller="Account" asp-action="ChangePassword" title="Şifre değiştir">
                                     <span class="avatar"><i class="fa-solid fa-user"></i></span> @displayName
-                                </span>
+                                </a>
                             </li>
                             <li class="nav-item">
                                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
@@ -117,6 +119,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

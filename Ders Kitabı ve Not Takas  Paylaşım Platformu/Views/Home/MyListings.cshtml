@@ -51,7 +51,7 @@ else
                         {
                             <tr>
                                 <td class="ps-4 fw-semibold">@item.Title</td>
-                                <td>@item.Course?.Code - @item.Course?.Name</td>
+                                <td>@(item.Course != null ? $"{item.Course.Code} - {item.Course.Name}" : string.IsNullOrWhiteSpace(item.CustomCourseName) ? "Genel" : item.CustomCourseName)</td>
                                 <td>
                                     <span class="badge badge-soft-muted px-2 py-1">
                                         @Html.DisplayFor(_ => item.Type)
