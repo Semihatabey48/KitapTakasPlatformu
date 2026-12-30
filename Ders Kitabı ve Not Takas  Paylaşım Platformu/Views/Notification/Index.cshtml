@@ -8,7 +8,7 @@
 <div class="page-header d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4 fade-up">
     <div>
         <h1 class="h3 fw-bold text-dark mb-1">Bildirimler</h1>
-        <p class="text-muted small mb-0">İlanlarına gelen yorumlar ve yorumlarına verilen yanıtlar.</p>
+        <p class="text-muted small mb-0">Yorumlar, yanıtlar ve takas teklifleri.</p>
     </div>
     @if (Model.Any(n => !n.IsRead))
     {
@@ -32,14 +32,32 @@ else
     <div class="card overflow-hidden fade-up">
         @foreach (var n in Model)
         {
-            var isOwner = n.Comment!.Listing!.AppUserId == userId;
+            string? who, text, title, detail;
+            if (n.TradeOffer is { } offer)
+            {
+                bool received = offer.Listing!.AppUserId == userId;
+                who = (received ? offer.OfferedListing : offer.Listing)!.AppUser?.FullName;
+                title = received ? offer.Listing.Title : offer.OfferedListing!.Title;
+                detail = "Karşılığında: " + (received ? offer.OfferedListing : offer.Listing)!.Title;
+                text = n.Type switch
+                {
+                    NotificationType.TeklifGeldi => "ilanına takas teklif etti:",
+                    NotificationType.TeklifKabulEdildi => "takas teklifini kabul etti:",
+                    NotificationType.TeklifReddedildi => "takas teklifini reddetti:",
+                    NotificationType.TakastanVazgecildi => "takastan vazgeçti:",
+                    _ => "takası tamamlandı olarak işaretledi:"
+                };
+            }
+            else
+            {
+                who = n.Comment!.AppUser?.FullName;
+                title = n.Comment.Listing!.Title;
+                detail = n.Comment.Body;
+                text = n.Comment.Listing.AppUserId == userId ? "ilanına yorum yaptı:" : "yorumuna yanıt verdi:";
+            }
             <a asp-action="Open" asp-route-id="@n.Id" class="notification-item @(n.IsRead ? "" : "is-unread")">
-                <div>
-                    <strong>@n.Comment.AppUser?.FullName</strong>,
-                    @(isOwner ? "ilanına yorum yaptı:" : "yorumuna yanıt verdi:")
-                    <strong>@n.Comment.Listing.Title</strong>
-                </div>
-                <div class="text-muted small text-truncate">@n.Comment.Body</div>
+                <div><strong>@who</strong>, @text <strong>@title</strong></div>
+                <div class="text-muted small text-truncate">@detail</div>
                 <div class="text-muted small">@n.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
             </a>
         }

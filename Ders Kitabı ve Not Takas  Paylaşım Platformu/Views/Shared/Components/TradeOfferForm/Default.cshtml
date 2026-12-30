@@ -1,0 +1,43 @@
+@model KitapTakasPlatformu.ViewComponents.TradeOfferFormModel
+
+<section id="teklif" class="card shadow-sm col-md-8 mx-auto mt-4">
+    <div class="card-body p-4">
+        <h2 class="h5 section-title mb-3">Takas Teklif Et</h2>
+
+        @if (Model.Offerable == null)
+        {
+            <p class="comment-login mb-0">
+                Takas teklif etmek için
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Home", new { id = Model.ListingId })" class="fw-semibold">giriş yapın</a>.
+            </p>
+        }
+        else if (Model.Offerable.Count == 0)
+        {
+            <p class="mb-0">
+                Teklif verebilmek için yayında ve müsait bir ilanınız olmalı.
+                <a asp-controller="Home" asp-action="Create" class="fw-semibold">İlan ekleyin</a>.
+            </p>
+        }
+        else
+        {
+            <form asp-controller="Offer" asp-action="Create" method="post">
+                <input type="hidden" name="listingId" value="@Model.ListingId" />
+                <div class="mb-3">
+                    <label for="offeredListingId" class="form-label">Karşılığında vereceğiniz ilan</label>
+                    <select id="offeredListingId" name="offeredListingId" class="form-select" required>
+                        <option value="">Seçiniz</option>
+                        @foreach (var listing in Model.Offerable)
+                        {
+                            <option value="@listing.Id">@listing.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="offerMessage" class="form-label">Mesaj (isteğe bağlı)</label>
+                    <textarea id="offerMessage" name="message" class="form-control" rows="2" maxlength="@TradeOffer.MaxMessageLength"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success btn-sm"><i class="fa-solid fa-right-left me-1"></i> Teklif Gönder</button>
+            </form>
+        }
+    </div>
+</section>

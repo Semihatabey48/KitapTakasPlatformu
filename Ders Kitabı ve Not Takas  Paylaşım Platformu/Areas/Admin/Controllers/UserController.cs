@@ -16,13 +16,15 @@ namespace KitapTakasPlatformu.Areas.Admin.Controllers
         private readonly ApplicationDbContext _context;
         private readonly ICommentService _commentService;
         private readonly IListingPhotoStorage _photoStorage;
+        private readonly ITradeOfferService _offerService;
 
-        public UserController(UserManager<AppUser> userManager, ApplicationDbContext context, ICommentService commentService, IListingPhotoStorage photoStorage)
+        public UserController(UserManager<AppUser> userManager, ApplicationDbContext context, ICommentService commentService, IListingPhotoStorage photoStorage, ITradeOfferService offerService)
         {
             _userManager = userManager;
             _context = context;
             _commentService = commentService;
             _photoStorage = photoStorage;
+            _offerService = offerService;
         }
 
         public async Task<IActionResult> Index()
@@ -86,6 +88,7 @@ namespace KitapTakasPlatformu.Areas.Admin.Controllers
             var photoFiles = userListings.SelectMany(l => l.Photos).Select(p => p.FileName).ToList();
             if (userListings.Any())
             {
+                await _offerService.RemoveForListingsAsync(userListings.Select(l => l.Id).ToList());
                 _context.Listings.RemoveRange(userListings);
                 await _context.SaveChangesAsync();
             }

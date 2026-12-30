@@ -1,0 +1,111 @@
+@model List<KitapTakasPlatformu.Models.TradeOffer>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Takas Tekliflerim";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<div class="page-header mb-4 fade-up">
+    <h1 class="h3 fw-bold text-dark mb-1">Takas Tekliflerim</h1>
+    <p class="text-muted small mb-0">Kabul edilen teklifte iki ilan da rezerve olur. Kitapları değiştirince takası tamamlayın.</p>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="empty-icon"><i class="fa-solid fa-right-left fa-2x"></i></div>
+            <h5 class="fw-bold">Henüz takas teklifi yok</h5>
+            <p class="text-muted mb-3">Beğendiğin bir ilanı aç, karşılığında kendi ilanlarından birini öner.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">İlanlara Bak</a>
+        </div>
+    </div>
+}
+
+@foreach (var offer in Model)
+{
+    bool received = offer.Listing!.AppUserId == userId;
+    var mine = received ? offer.Listing : offer.OfferedListing!;
+    var theirs = received ? offer.OfferedListing! : offer.Listing;
+    bool available = mine.IsApproved && theirs.IsApproved && mine.Status == ListingStatus.Musait && theirs.Status == ListingStatus.Musait;
+    var badge = offer.Status switch
+    {
+        TradeOfferStatus.Bekliyor => "badge-soft-warning",
+        TradeOfferStatus.KabulEdildi or TradeOfferStatus.Tamamlandi => "badge-soft-success",
+        _ => "badge-soft-muted"
+    };
+
+    <article id="teklif-@offer.Id" class="card offer-card mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <span class="small text-muted">
+                    <strong class="text-dark">@(received ? "Gelen teklif" : "Gönderdiğin teklif")</strong>
+                    · @theirs.AppUser?.FullName · @offer.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                </span>
+                <span class="badge @badge px-2 py-1">@Html.DisplayFor(_ => offer.Status)</span>
+            </div>
+            <div class="offer-pair">
+                <div><span class="small text-muted d-block">Senin ilanın</span><a asp-controller="Home" asp-action="Details" asp-route-id="@mine.Id">@mine.Title</a></div>
+                <i class="fa-solid fa-right-left text-primary" aria-hidden="true"></i>
+                <div>
+                    <span class="small text-muted d-block">Karşı tarafın ilanı</span>
+                    @if (theirs.IsApproved)
+                    {
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@theirs.Id">@theirs.Title</a>
+                    }
+                    else
+                    {
+                        <span>@theirs.Title (yayında değil)</span>
+                    }
+                </div>
+            </div>
+            @if (offer.Message != null)
+            {
+                <p class="comment-body mt-3 mb-0">“@offer.Message”</p>
+            }
+
+            @if (offer.Status == TradeOfferStatus.Bekliyor)
+            {
+                if (!available)
+                {
+                    <p class="small text-muted mt-3 mb-0">İlanlardan biri şu anda müsait olmadığı için bu teklif kabul edilemez.</p>
+                }
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @if (received)
+                    {
+                        if (available)
+                        {
+                            <form asp-action="Accept" asp-route-id="@offer.Id" method="post"><button type="submit" class="btn btn-success btn-sm">Kabul Et</button></form>
+                        }
+                        <form asp-action="Reject" asp-route-id="@offer.Id" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button></form>
+                    }
+                    else
+                    {
+                        <form asp-action="Cancel" asp-route-id="@offer.Id" method="post"><button type="submit" class="btn btn-light btn-sm">Teklifi Geri Çek</button></form>
+                    }
+                </div>
+            }
+            else if (offer.Status == TradeOfferStatus.KabulEdildi)
+            {
+                <p class="mt-3 mb-0">Buluşmak için iletişime geç: <a href="mailto:@theirs.AppUser?.Email">@theirs.AppUser?.Email</a></p>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <form asp-action="Complete" asp-route-id="@offer.Id" method="post" onsubmit="return confirm('Kitapları değiştirdiniz mi? İki ilan da vitrinden kaldırılacak.');">
+                        <button type="submit" class="btn btn-success btn-sm">Takas Tamamlandı</button>
+                    </form>
+                    <form asp-action="Cancel" asp-route-id="@offer.Id" method="post" onsubmit="return confirm('Takastan vazgeçilsin mi? İki ilan da yeniden müsait olacak.');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Vazgeç</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </article>
+}

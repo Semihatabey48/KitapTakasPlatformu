@@ -17,13 +17,15 @@ namespace KitapTakasPlatformu.Controllers
         private readonly ApplicationDbContext _context;
         private readonly ICommentService _commentService;
         private readonly IListingPhotoStorage _photoStorage;
+        private readonly ITradeOfferService _offerService;
 
-        public HomeController(IListingService listingService, ApplicationDbContext context, ICommentService commentService, IListingPhotoStorage photoStorage)
+        public HomeController(IListingService listingService, ApplicationDbContext context, ICommentService commentService, IListingPhotoStorage photoStorage, ITradeOfferService offerService)
         {
             _listingService = listingService;
             _context = context;
             _commentService = commentService;
             _photoStorage = photoStorage;
+            _offerService = offerService;
         }
 
         public async Task<IActionResult> Index(int? departmentId, int? courseId, ListingType? type, string? search, int page = 1)
@@ -184,6 +186,13 @@ namespace KitapTakasPlatformu.Controllers
             var listing = await _context.Listings.FirstOrDefaultAsync(x => x.Id == id && x.AppUserId == CurrentUserId);
             if (listing == null) return NotFound();
 
+            // Takastaki iki ilanın durumu birlikte değişmeli
+            if (await _offerService.HasActiveTradeAsync(id))
+            {
+                TempData["Error"] = "Bu ilan için süren bir takas var. Takas Tekliflerim sayfasından tamamlayın veya vazgeçin.";
+                return RedirectToAction(nameof(MyListings));
+            }
+
             listing.Status = status;
             await _context.SaveChangesAsync();
             TempData["Success"] = "İlan durumu güncellendi.";
@@ -262,6 +271,9 @@ namespace KitapTakasPlatformu.Controllers
 
             if (listing == null)
                 return Json(new { success = false, message = "İlan bulunamadı veya silme yetkiniz yok." });
+
+            if (await _offerService.HasActiveTradeAsync(id))
+                return Json(new { success = false, message = "Bu ilan için süren bir takas var. Önce Takas Tekliflerim sayfasından tamamlayın veya vazgeçin." });
 
             await _listingService.DeleteAsync(id);
             return Json(new { success = true, message = "İlanınız başarıyla silindi." });

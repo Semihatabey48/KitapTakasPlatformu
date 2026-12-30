@@ -8,11 +8,13 @@ namespace KitapTakasPlatformu.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IListingPhotoStorage _photoStorage;
+        private readonly ITradeOfferService _offerService;
 
-        public ListingService(ApplicationDbContext context, IListingPhotoStorage photoStorage)
+        public ListingService(ApplicationDbContext context, IListingPhotoStorage photoStorage, ITradeOfferService offerService)
         {
             _context = context;
             _photoStorage = photoStorage;
+            _offerService = offerService;
         }
 
         public async Task<(List<Listing> Items, int TotalCount)> GetApprovedListingsAsync(
@@ -102,8 +104,13 @@ namespace KitapTakasPlatformu.Services
             if (listing == null) return false;
 
             var fileNames = listing.Photos.Select(p => p.FileName).ToList();
-            _context.Listings.Remove(listing);
-            await _context.SaveChangesAsync();
+            await using (var transaction = await _context.Database.BeginTransactionAsync())
+            {
+                await _offerService.RemoveForListingsAsync(new[] { id });
+                _context.Listings.Remove(listing);
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
             _photoStorage.Delete(fileNames);
             return true;
         }

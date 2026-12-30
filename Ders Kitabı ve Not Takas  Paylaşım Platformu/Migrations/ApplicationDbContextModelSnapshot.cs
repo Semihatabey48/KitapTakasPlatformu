@@ -273,7 +273,7 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("CommentId")
+                    b.Property<int?>("CommentId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -282,13 +282,54 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("TradeOfferId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AppUserId");
 
                     b.HasIndex("CommentId");
 
+                    b.HasIndex("TradeOfferId");
+
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("KitapTakasPlatformu.Models.TradeOffer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("OfferedListingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("OfferedListingId");
+
+                    b.ToTable("TradeOffers");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -499,12 +540,37 @@ namespace Ders_Kitabı_ve_Not_Takas__Paylaşım_Platformu.Migrations
                     b.HasOne("KitapTakasPlatformu.Models.Comment", "Comment")
                         .WithMany()
                         .HasForeignKey("CommentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("KitapTakasPlatformu.Models.TradeOffer", "TradeOffer")
+                        .WithMany()
+                        .HasForeignKey("TradeOfferId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("AppUser");
 
                     b.Navigation("Comment");
+
+                    b.Navigation("TradeOffer");
+                });
+
+            modelBuilder.Entity("KitapTakasPlatformu.Models.TradeOffer", b =>
+                {
+                    b.HasOne("KitapTakasPlatformu.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KitapTakasPlatformu.Models.Listing", "OfferedListing")
+                        .WithMany()
+                        .HasForeignKey("OfferedListingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("OfferedListing");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

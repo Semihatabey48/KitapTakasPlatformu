@@ -20,11 +20,14 @@ namespace KitapTakasPlatformu.Controllers
         public async Task<IActionResult> Index() =>
             View(await _commentService.GetNotificationsAsync(UserId, take: 50));
 
-        // Bildirimi okundu yapıp ilgili yoruma götürür
+        // Bildirimi okundu yapıp ilgili yoruma veya teklife götürür
         public async Task<IActionResult> Open(int id)
         {
             var notification = await _commentService.MarkReadAsync(id, UserId);
             if (notification == null) return RedirectToAction(nameof(Index));
+
+            if (notification.TradeOfferId != null)
+                return RedirectToAction("Index", "Offer", null, $"teklif-{notification.TradeOfferId}");
 
             return RedirectToAction("Details", "Home",
                 new { id = notification.Comment!.ListingId }, $"yorum-{notification.CommentId}");

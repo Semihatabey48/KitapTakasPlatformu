@@ -75,4 +75,10 @@
     </div>
 </div>
 
+@* Form gizliyken de (ör. ilan o sırada rezerve olduysa) görünmesi için burada *@
+@if (TempData["OfferError"] is string offerError)
+{
+    <div class="alert alert-danger col-md-8 mx-auto mt-4" role="alert">@offerError</div>
+}
+@await Component.InvokeAsync("TradeOfferForm", new { listing = Model })
 @await Component.InvokeAsync("ListingComments", new { listing = Model })

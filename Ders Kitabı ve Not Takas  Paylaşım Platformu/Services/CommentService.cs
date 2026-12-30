@@ -127,6 +127,8 @@ namespace KitapTakasPlatformu.Services
                 .AsNoTracking()
                 .Include(n => n.Comment!).ThenInclude(c => c.AppUser)
                 .Include(n => n.Comment!).ThenInclude(c => c.Listing)
+                .Include(n => n.TradeOffer!).ThenInclude(o => o.Listing!).ThenInclude(l => l.AppUser)
+                .Include(n => n.TradeOffer!).ThenInclude(o => o.OfferedListing!).ThenInclude(l => l.AppUser)
                 .OrderByDescending(n => n.Id)
                 .Take(take)
                 .ToListAsync();
@@ -151,7 +153,6 @@ namespace KitapTakasPlatformu.Services
         // Silinmiş yoruma veya yayından kalkmış ilana ait bildirimler gösterilmez
         private IQueryable<Notification> VisibleNotifications(string userId) =>
             _context.Notifications.Where(n => n.AppUserId == userId
-                && !n.Comment!.IsDeleted
-                && n.Comment.Listing!.IsApproved);
+                && (n.CommentId == null || (!n.Comment!.IsDeleted && n.Comment.Listing!.IsApproved)));
     }
 }

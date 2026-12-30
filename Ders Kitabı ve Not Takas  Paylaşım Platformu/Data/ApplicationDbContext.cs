@@ -16,6 +16,7 @@ namespace KitapTakasPlatformu.Data
         public DbSet<Listing> Listings { get; set; }
         public DbSet<ListingPhoto> ListingPhotos { get; set; }
         public DbSet<Comment> Comments { get; set; }
+        public DbSet<TradeOffer> TradeOffers { get; set; }
         public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -53,8 +54,19 @@ namespace KitapTakasPlatformu.Data
                     .HasForeignKey(c => c.ParentCommentId).OnDelete(DeleteBehavior.NoAction);
             });
 
+            // Teklif iki ilana bağlı olduğu için cascade kullanılamıyor (bkz. TradeOfferService.RemoveForListingsAsync)
+            builder.Entity<TradeOffer>(e =>
+            {
+                e.HasOne(o => o.Listing).WithMany()
+                    .HasForeignKey(o => o.ListingId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(o => o.OfferedListing).WithMany()
+                    .HasForeignKey(o => o.OfferedListingId).OnDelete(DeleteBehavior.NoAction);
+            });
+
             builder.Entity<Notification>(e =>
             {
+                e.HasOne(n => n.TradeOffer).WithMany()
+                    .HasForeignKey(n => n.TradeOfferId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(n => n.Comment).WithMany()
                     .HasForeignKey(n => n.CommentId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(n => n.AppUser).WithMany()
